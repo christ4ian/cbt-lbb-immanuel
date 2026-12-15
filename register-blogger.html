@@ -7,104 +7,257 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
 <style>
-    /* CSS MINIMAL UNTUK BLOGGER AGAR MENGIKUTI TEMA BAWAAN */
+    /* SEMBUNYIKAN DAFTAR ISI (TOC) & JUDUL HALAMAN BLOGGER KHUSUS DI HALAMAN PENDAFTARAN */
+    #lbb-static-header,
+    .single-header,
+    #lbb-toc-desktop,
+    .toc-desktop-rail,
+    #lbb-toc-mobile,
+    .toc-mobile-box,
+    #lbb-toc-fab,
+    .toc-fab-btn,
+    #lbb-toc-drawer,
+    .toc-drawer {
+        display: none !important;
+    }
+
+    .single-layout,
+    .single-layout.has-toc-rail {
+        grid-template-columns: 1fr !important;
+        max-width: 780px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    /* DISESUAIKAN DENGAN DESIGN SYSTEM TEMPLATE BLOGGER.XML (Plus Jakarta Sans + Inter, #2563EB) */
     .cbt-form-container {
+        --cbt-primary: var(--color-primary, #2563EB);
+        --cbt-primary-hover: var(--color-primary-hover, #1D4ED8);
+        --cbt-primary-soft: var(--color-primary-soft, #EFF6FF);
+        --cbt-primary-border: var(--color-primary-border, #93C5FD);
+        --cbt-bg: var(--color-bg-base, #FFFFFF);
+        --cbt-bg-subtle: var(--color-bg-subtle, #F8FAFC);
+        --cbt-border: var(--color-border, #E2E8F0);
+        --cbt-text-primary: var(--color-text-primary, #0F172A);
+        --cbt-text-body: var(--color-text-body, #334155);
+        --cbt-text-muted: var(--color-text-muted, #64748B);
+        --cbt-font-display: var(--font-display, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+        --cbt-font-body: var(--font-body, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+
         width: 100%;
-        max-width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
         box-sizing: border-box;
-        font-family: inherit;
-        font-size: inherit;
-        color: inherit;
-        background-color: #f8fafc;
-        padding: 25px;
+        font-family: var(--cbt-font-body);
+        font-size: 15px;
+        color: var(--cbt-text-body);
+        background-color: var(--cbt-bg);
+        padding: 28px;
+        border-radius: 16px;
+        border: 1px solid var(--cbt-border);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.02);
+        line-height: 1.65;
+    }
+
+    @media (max-width: 600px) {
+        .cbt-form-container {
+            padding: 20px 16px;
+            border-radius: 12px;
+        }
+    }
+
+    .cbt-form-container h2,
+    .cbt-form-container h3 {
+        font-family: var(--cbt-font-display);
+        color: var(--cbt-text-primary);
+        letter-spacing: -0.02em;
+    }
+
+    /* HEADER EVENT AKTIF */
+    .cbt-event-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--cbt-border);
+    }
+
+    .cbt-event-title {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--cbt-text-primary);
+        font-family: var(--cbt-font-display);
+    }
+
+    .cbt-event-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: var(--cbt-primary-soft);
+        color: var(--cbt-primary);
+        border: 1px solid var(--cbt-primary-border);
+    }
+
+    /* SWITCHER JIKA ADA LEBIH DARI 1 EVENT AKTIF TANPA PARAMETER ?event= */
+    .cbt-event-switcher {
+        display: none;
+        margin-bottom: 20px;
+        padding: 14px;
+        background: var(--cbt-bg-subtle);
+        border: 1px solid var(--cbt-border);
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+    }
+
+    .cbt-event-switcher-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--cbt-text-muted);
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .cbt-event-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cbt-event-pill {
+        padding: 8px 14px;
+        border-radius: 9999px;
+        border: 1px solid var(--cbt-border);
+        background: var(--cbt-bg);
+        color: var(--cbt-text-body);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .cbt-event-pill:hover {
+        border-color: var(--cbt-primary-border);
+        color: var(--cbt-primary);
+    }
+
+    .cbt-event-pill.active {
+        background: var(--cbt-primary);
+        border-color: var(--cbt-primary);
+        color: #FFFFFF;
     }
 
     /* FIX UKURAN SWEETALERT DI BLOGGER */
     .swal2-popup {
-        font-size: 16px !important;
-        font-family: inherit !important;
-        width: 85% !important;
-        max-width: 450px !important;
+        font-size: 15px !important;
+        font-family: var(--font-body, 'Inter', sans-serif) !important;
+        width: 88% !important;
+        max-width: 440px !important;
+        border-radius: 16px !important;
     }
 
     .swal2-title {
-        font-size: 24px !important;
+        font-size: 20px !important;
+        font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif) !important;
+        color: #0F172A !important;
     }
 
     .swal2-html-container {
-        font-size: 16px !important;
+        font-size: 15px !important;
         line-height: 1.6 !important;
     }
 
     .swal2-confirm {
-        font-size: 16px !important;
-        padding: 12px 25px !important;
+        font-size: 14.5px !important;
+        padding: 10px 22px !important;
+        border-radius: 10px !important;
+        background-color: #2563EB !important;
     }
 
     .cbt-form-container .alert-info {
-        background-color: #eaf6ff;
-        border-left: 5px solid #007bff;
-        padding: 15px;
+        background-color: var(--cbt-primary-soft);
+        border: 1px solid var(--cbt-primary-border);
+        border-left: 4px solid var(--cbt-primary);
+        padding: 16px 18px;
         margin-bottom: 20px;
-        border-radius: 4px;
-        line-height: 1.5;
+        border-radius: 12px;
+        line-height: 1.6;
+        color: var(--cbt-text-body);
     }
 
     .cbt-form-container .alert-info strong {
-        color: #0056b3;
+        color: var(--cbt-primary-hover);
+        font-family: var(--cbt-font-display);
     }
 
     .cbt-form-container .radio-group {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         margin-bottom: 20px;
         flex-wrap: wrap;
     }
 
     .cbt-form-container .radio-card {
         flex: 1;
-        min-width: 120px;
-        border: 2px solid #e9ecef;
-        border-radius: 8px;
-        padding: 15px;
+        min-width: 140px;
+        border: 1.5px solid var(--cbt-border);
+        border-radius: 12px;
+        padding: 16px;
         text-align: center;
         cursor: pointer;
-        font-weight: bold;
-        color: #6c757d;
-        transition: 0.2s;
-        background: #fff;
+        font-weight: 600;
+        font-family: var(--cbt-font-display);
+        color: var(--cbt-text-muted);
+        transition: all 0.18s ease;
+        background: var(--cbt-bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cbt-form-container .radio-card:hover {
+        border-color: var(--cbt-primary-border);
+        color: var(--cbt-primary);
+        transform: translateY(-1px);
     }
 
     .cbt-form-container .radio-card i {
         display: block;
-        font-size: 1.8rem;
+        font-size: 1.6rem;
         margin-bottom: 8px;
-        color: #adb5bd;
-        transition: 0.2s;
+        color: var(--cbt-text-muted);
+        transition: all 0.18s ease;
     }
 
     .cbt-form-container .radio-card.active {
-        border-color: #007bff;
-        background: rgba(0, 123, 255, 0.05);
-        color: #007bff;
+        border-color: var(--cbt-primary);
+        background: var(--cbt-primary-soft);
+        color: var(--cbt-primary);
+        box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.2);
     }
 
     .cbt-form-container .radio-card.active i {
-        color: #007bff;
-        transform: scale(1.1);
+        color: var(--cbt-primary);
+        transform: scale(1.06);
     }
 
     .cbt-form-container .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 16px;
     }
 
     .cbt-form-container label {
         display: block;
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: inherit;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: var(--cbt-text-primary);
     }
 
     .cbt-form-container input[type="text"],
@@ -113,48 +266,49 @@
     .cbt-form-container input[type="tel"],
     .cbt-form-container select {
         width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
+        padding: 11px 14px;
+        border: 1px solid var(--cbt-border);
+        border-radius: 10px;
         box-sizing: border-box;
-        font-family: inherit;
-        font-size: inherit;
-        background: #fff;
-        transition: 0.3s;
+        font-family: var(--cbt-font-body);
+        font-size: 14.5px;
+        color: var(--cbt-text-primary);
+        background: var(--cbt-bg);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .cbt-form-container input:focus,
     .cbt-form-container select:focus {
         outline: none;
-        border-color: #007bff;
-        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        border-color: var(--cbt-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .cbt-form-container .small-note {
         display: block;
-        font-size: 0.85em;
-        color: #e74c3c;
+        font-size: 13px;
+        color: #DC2626;
         margin-top: 5px;
     }
 
     .cbt-form-container .file-upload-box {
-        border: 2px dashed #ccc;
-        padding: 25px;
+        border: 2px dashed var(--cbt-border);
+        padding: 24px;
         text-align: center;
-        border-radius: 8px;
+        border-radius: 12px;
         cursor: pointer;
-        background: #fafafa;
-        transition: 0.3s;
+        background: var(--cbt-bg-subtle);
+        transition: all 0.18s ease;
     }
 
     .cbt-form-container .file-upload-box:hover {
-        border-color: #007bff;
-        background: #f0f8ff;
+        border-color: var(--cbt-primary);
+        background: var(--cbt-primary-soft);
     }
 
     .cbt-form-container .file-upload-box i {
-        font-size: 2.5rem;
-        color: #007bff;
+        font-size: 2.2rem;
+        color: var(--cbt-primary);
     }
 
     .cbt-form-container .preview-container {
@@ -168,9 +322,9 @@
         position: relative;
         width: 80px;
         height: 80px;
-        border-radius: 4px;
+        border-radius: 8px;
         overflow: hidden;
-        border: 1px solid #ccc;
+        border: 1px solid var(--cbt-border);
     }
 
     .cbt-form-container .preview-box img {
@@ -181,9 +335,9 @@
 
     .cbt-form-container .btn-remove-foto {
         position: absolute;
-        top: 2px;
-        right: 2px;
-        background: rgba(231, 76, 60, 0.9);
+        top: 3px;
+        right: 3px;
+        background: rgba(220, 38, 38, 0.92);
         color: white;
         border: none;
         border-radius: 50%;
@@ -197,26 +351,29 @@
     }
 
     .cbt-form-container .btn-login {
-        background-color: #007bff;
-        color: white;
+        background-color: var(--cbt-primary);
+        color: #FFFFFF;
         border: none;
-        padding: 14px;
+        padding: 13px 18px;
         width: 100%;
-        border-radius: 6px;
-        font-weight: bold;
+        border-radius: 10px;
+        font-family: var(--cbt-font-display);
+        font-weight: 700;
         cursor: pointer;
-        font-size: inherit;
-        margin-top: 15px;
-        transition: 0.3s;
+        font-size: 15px;
+        margin-top: 16px;
+        transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
     }
 
     .cbt-form-container .btn-login:hover {
-        background-color: #0056b3;
+        background-color: var(--cbt-primary-hover);
+        box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.35);
     }
 
     .cbt-form-container .btn-login:disabled {
-        background-color: #ccc;
+        background-color: #94A3B8;
         cursor: not-allowed;
+        box-shadow: none;
     }
 
     .cbt-form-container .form-section {
@@ -225,78 +382,76 @@
 
     .cbt-form-container .form-section.active {
         display: block;
-        animation: fadeIn 0.4s;
+        animation: fadeIn 0.3s ease;
     }
 
     @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .cbt-form-container .btn-wa-huge {
         display: block;
-        background-color: #25D366;
-        color: white;
+        background-color: #16A34A;
+        color: #FFFFFF;
         text-align: center;
-        padding: 15px;
-        border-radius: 8px;
+        padding: 14px 18px;
+        border-radius: 12px;
         text-decoration: none;
-        font-weight: bold;
-        margin-top: 15px;
-        font-size: 1.1em;
-        transition: 0.3s;
-        border: 2px solid #1ebe57;
+        font-family: var(--cbt-font-display);
+        font-weight: 700;
+        margin-top: 16px;
+        font-size: 15.5px;
+        transition: background-color 0.18s ease;
+        border: none;
     }
 
     .cbt-form-container .btn-wa-huge:hover {
-        background-color: #128C7E;
-        color: white;
+        background-color: #15803D;
+        color: #FFFFFF;
     }
 
     .cbt-form-container .btn-action {
         width: 100%;
-        padding: 12px;
-        border-radius: 6px;
-        font-weight: bold;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-family: var(--cbt-font-display);
+        font-weight: 600;
         cursor: pointer;
         margin-top: 10px;
-        font-size: inherit;
-        transition: 0.3s;
+        font-size: 14.5px;
+        transition: all 0.18s ease;
     }
 
     .cbt-form-container .btn-copy {
-        background-color: #f8f9fa;
-        border: 1px solid #ddd;
-        color: inherit;
+        background-color: var(--cbt-bg-subtle);
+        border: 1px solid var(--cbt-border);
+        color: var(--cbt-text-primary);
     }
 
     .cbt-form-container .btn-copy:hover {
-        background-color: #e9ecef;
+        background-color: var(--cbt-primary-soft);
+        border-color: var(--cbt-primary-border);
+        color: var(--cbt-primary);
     }
 
     .cbt-form-container .btn-reset {
         background-color: transparent;
-        color: #007bff;
-        border: 1px dashed #007bff;
+        color: var(--cbt-primary);
+        border: 1.5px dashed var(--cbt-primary-border);
     }
 
     .cbt-form-container .btn-reset:hover {
-        background-color: rgba(0, 123, 255, 0.05);
+        background-color: var(--cbt-primary-soft);
     }
 
     .cbt-form-container .qris-img {
         max-width: 100%;
         height: auto;
-        border-radius: 8px;
-        border: 2px dashed #007bff;
-        padding: 5px;
+        border-radius: 12px;
+        border: 1.5px dashed var(--cbt-primary-border);
+        padding: 6px;
+        background: #FFFFFF;
     }
 
     @media (min-width: 768px) {
@@ -320,17 +475,27 @@
     </div>
 
     <div id="layar-form" style="display: none;">
+        <div class="cbt-event-switcher" id="event-switcher">
+            <span class="cbt-event-switcher-label"><i class="fa-solid fa-layer-group" style="margin-right: 6px;"></i>Pilih Event Pendaftaran yang Sedang Dibuka:</span>
+            <div class="cbt-event-pills" id="event-switcher-pills"></div>
+        </div>
+
+        <div class="cbt-event-header">
+            <h2 class="cbt-event-title" id="event-active-title">Formulir Pendaftaran</h2>
+            <span class="cbt-event-badge"><i class="fa-solid fa-circle-check"></i> Pendaftaran Dibuka</span>
+        </div>
+
         <div id="step-1">
             <div class="alert-info">
                 <strong>Petunjuk Umum Pendaftaran:</strong>
                 <ol style="margin-bottom: 0px; margin-top: 8px; padding-left: 20px;">
-                    <li>Try Out OSN terdiri atas Matematika dan IPA (SD &amp; SMP).</li>
-                    <li>Pengerjaan soal bersifat fleksibel dalam rentang 24 jam.</li>
+                    <li id="petunjuk-jalur-item">Pilih jalur pendaftaran (Gratis / Berbayar) sesuai ketentuan event.</li>
+                    <li>Pengerjaan soal bersifat fleksibel dalam rentang waktu ujian yang ditentukan.</li>
                     <li>Skor langsung muncul setelah selesai, pembahasan &amp; ranking menyusul.</li>
                 </ol>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="grup-pilih-jalur">
                 <label>Pilih Jalur Pendaftaran <span style="color: red;">*</span></label>
                 <div class="radio-group">
                     <div class="radio-card" id="btn-gratis" onclick="selectJalur('gratis')">
@@ -641,6 +806,11 @@
 
     let activeEventId = null;
     let activeEventData = null;
+    let allActiveEvents = [];
+
+    // Ambil parameter URL (?event=xxx atau ?id=xxx atau ?kode=xxx)
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedEventKey = (urlParams.get('event') || urlParams.get('id') || urlParams.get('kode') || '').trim();
 
     db.ref('settings/registration_events').once('value').then(snap => {
         document.getElementById('layar-loading').style.display = 'none';
@@ -651,24 +821,46 @@
 
         const events = snap.val();
         const now = new Date();
-        let foundEvent = null;
-        let eventKey = null;
 
+        // MODE 1: Link spesifik menggunakan ?event=<kode_event>
+        if (requestedEventKey) {
+            const targetKey = Object.keys(events).find(k => k.toLowerCase() === requestedEventKey.toLowerCase());
+            if (!targetKey) {
+                return tampilkanTutup(`Event pendaftaran dengan kode <b>${requestedEventKey}</b> tidak ditemukan. Pastikan link yang Anda buka sudah benar.`);
+            }
+            const ev = events[targetKey];
+            const dStart = new Date(ev.tanggal_buka);
+            const dEnd = new Date(ev.tanggal_tutup);
+
+            if (now < dStart) {
+                return tampilkanTutup(`Pendaftaran <b>${ev.nama_event}</b> belum dibuka. Pendaftaran akan dibuka pada ${dStart.toLocaleString('id-ID')}.`);
+            }
+            if (now > dEnd) {
+                return tampilkanTutup(`Pendaftaran <b>${ev.nama_event}</b> telah ditutup pada ${dEnd.toLocaleString('id-ID')}. Nantikan event selanjutnya!`);
+            }
+
+            activeEventId = targetKey;
+            activeEventData = ev;
+            initFormEvent();
+            return;
+        }
+
+        // MODE 2: Tanpa parameter ?event= -> kumpulkan semua event yang sedang aktif
+        allActiveEvents = [];
         for (const key in events) {
             const ev = events[key];
             const dStart = new Date(ev.tanggal_buka);
             const dEnd = new Date(ev.tanggal_tutup);
             if (now >= dStart && now <= dEnd && ev.jalur_reguler !== false) {
-                foundEvent = ev;
-                eventKey = key;
-                break;
+                allActiveEvents.push({ key, data: ev });
             }
         }
 
-        if (foundEvent) {
-            activeEventId = eventKey;
-            activeEventData = foundEvent;
-            initFormEvent();
+        if (allActiveEvents.length > 0) {
+            if (allActiveEvents.length > 1) {
+                renderEventSwitcher();
+            }
+            pilihEventAktif(allActiveEvents[0].key);
         } else {
             let lastClosed = null;
             for (const key in events) {
@@ -688,6 +880,34 @@
         }
     });
 
+    function renderEventSwitcher() {
+        const sw = document.getElementById('event-switcher');
+        const pills = document.getElementById('event-switcher-pills');
+        if (!sw || !pills) return;
+        sw.style.display = 'block';
+        pills.innerHTML = allActiveEvents.map(item => `
+            <button type="button" class="cbt-event-pill" data-ev-key="${item.key}" onclick="pilihEventAktif('${item.key}')">
+                ${item.data.nama_event}
+            </button>
+        `).join('');
+    }
+
+    function pilihEventAktif(key) {
+        const found = allActiveEvents.find(item => item.key === key);
+        if (!found) return;
+        activeEventId = found.key;
+        activeEventData = found.data;
+        document.querySelectorAll('.cbt-event-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.evKey === key);
+        });
+        // Reset state form saat berpindah event
+        document.getElementById('form-pendaftaran').classList.remove('active');
+        document.getElementById('btn-gratis').classList.remove('active');
+        document.getElementById('btn-berbayar').classList.remove('active');
+        jalurDipilih = '';
+        initFormEvent();
+    }
+
     function tampilkanTutup(pesan) {
         document.getElementById('layar-tutup').style.display = 'block';
         document.getElementById('pesan-tutup').innerHTML = pesan;
@@ -700,6 +920,10 @@
         }
 
         document.getElementById('layar-form').style.display = 'block';
+        const titleEl = document.getElementById('event-active-title');
+        if (titleEl && activeEventData && activeEventData.nama_event) {
+            titleEl.textContent = activeEventData.nama_event;
+        }
 
         const selMapel = document.getElementById('reg-mapel');
         selMapel.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
@@ -724,43 +948,128 @@
             });
         }
         
+        const grupJalur = document.getElementById('grup-pilih-jalur');
+        const petunjukJalur = document.getElementById('petunjuk-jalur-item');
         if (activeEventData.opsi_jalur === 'gratis') {
+            if (grupJalur) grupJalur.style.display = 'none';
+            if (petunjukJalur) petunjukJalur.textContent = 'Pendaftaran event ini menggunakan jalur Gratis. Lengkapi data dan unggah bukti syarat pendaftaran.';
             document.getElementById('btn-berbayar').style.display = 'none';
             selectJalur('gratis');
         } else if (activeEventData.opsi_jalur === 'berbayar') {
+            if (grupJalur) grupJalur.style.display = 'none';
+            if (petunjukJalur) petunjukJalur.textContent = 'Pendaftaran event ini menggunakan jalur Berbayar. Lengkapi data dan unggah bukti pembayaran.';
             document.getElementById('btn-gratis').style.display = 'none';
             selectJalur('berbayar');
         } else {
+            if (grupJalur) grupJalur.style.display = 'block';
+            if (petunjukJalur) petunjukJalur.textContent = 'Pilih jalur pendaftaran (Gratis / Berbayar) sesuai ketentuan event.';
             document.getElementById('btn-berbayar').style.display = 'flex';
             document.getElementById('btn-gratis').style.display = 'flex';
         }
+    }
+
+    let _waBeforeUnloadHandler = null;
+
+    function sudahKlikGabungWA() {
+        if (!activeEventData || !activeEventData.link_wa) return true;
+        return localStorage.getItem('sudahGabungWa_' + activeEventId) === 'ya';
+    }
+
+    function aktifkanGuardKeluarWA() {
+        if (_waBeforeUnloadHandler) return;
+        _waBeforeUnloadHandler = function (e) {
+            e.preventDefault();
+            e.returnValue = 'Anda belum bergabung ke Grup WhatsApp peserta!';
+            return e.returnValue;
+        };
+        window.addEventListener('beforeunload', _waBeforeUnloadHandler);
+    }
+
+    function matikanGuardKeluarWA() {
+        if (_waBeforeUnloadHandler) {
+            window.removeEventListener('beforeunload', _waBeforeUnloadHandler);
+            _waBeforeUnloadHandler = null;
+        }
+    }
+
+    function tandaiSudahGabungWA() {
+        if (activeEventId) localStorage.setItem('sudahGabungWa_' + activeEventId, 'ya');
+        matikanGuardKeluarWA();
+    }
+
+    function bukaModalWajibWA() {
+        if (!activeEventData || !activeEventData.link_wa) return;
+        aktifkanGuardKeluarWA();
+        Swal.fire({
+            icon: 'warning',
+            title: 'Wajib Gabung Grup WA!',
+            html: `
+                <p style="margin:0 0 10px;">Pendaftaran Anda sudah tercatat. <b>Langkah terakhir yang wajib dilakukan:</b> bergabung ke Grup WhatsApp peserta untuk mendapatkan info jadwal, link ujian, dan pengumuman skor.</p>
+                <p style="margin:0; font-size:13px; color:#dc2626;"><i>Klik salah satu tombol di bawah untuk membuka akses Kartu Peserta (PDF).</i></p>
+            `,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showCloseButton: false,
+            showDenyButton: true,
+            confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> Gabung Grup WA Sekarang',
+            denyButtonText: '<i class="fa-regular fa-copy"></i> Salin Link Grup WA',
+            confirmButtonColor: '#16A34A',
+            denyButtonColor: '#2563EB'
+        }).then(res => {
+            if (res.isConfirmed) {
+                tandaiSudahGabungWA();
+                window.open(activeEventData.link_wa, '_blank');
+            } else if (res.isDenied) {
+                tandaiSudahGabungWA();
+                salinLinkWA();
+            }
+        });
     }
 
     function tampilkanLayarSukses() {
         if (document.getElementById('layar-loading')) document.getElementById('layar-loading').style.display = 'none';
         if (document.getElementById('layar-form')) document.getElementById('layar-form').style.display = 'none';
 
-        if (activeEventData && activeEventData.link_wa) {
-            document.getElementById('btn-gabung-wa').href = activeEventData.link_wa;
+        const btnWa = document.getElementById('btn-gabung-wa');
+        if (activeEventData && activeEventData.link_wa && btnWa) {
+            btnWa.href = activeEventData.link_wa;
+            btnWa.onclick = function () { tandaiSudahGabungWA(); };
         }
 
         document.getElementById('layar-sukses').style.display = 'block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (!sudahKlikGabungWA()) {
+            setTimeout(bukaModalWajibWA, 350);
+        }
     }
 
     function daftarLagi() {
-        if (activeEventId) localStorage.removeItem('statusDaftar_' + activeEventId);
+        if (!sudahKlikGabungWA()) {
+            bukaModalWajibWA();
+            return;
+        }
+        if (activeEventId) {
+            localStorage.removeItem('statusDaftar_' + activeEventId);
+            localStorage.removeItem('sudahGabungWa_' + activeEventId);
+        }
+        matikanGuardKeluarWA();
         window.location.reload();
     }
 
     function salinLinkWA() {
         if (!activeEventData || !activeEventData.link_wa) return Swal.fire("Error", "Link WA belum disetel oleh Admin untuk event ini.", "error");
+        tandaiSudahGabungWA();
         navigator.clipboard.writeText(activeEventData.link_wa).then(() => {
             Swal.fire({ icon: 'success', title: 'Tersalin!', text: 'Link Grup WA berhasil disalin ke clipboard.', timer: 2000, showConfirmButton: false });
         });
     }
 
     async function unduhKartuPeserta() {
+        if (!sudahKlikGabungWA()) {
+            bukaModalWajibWA();
+            return;
+        }
         let dataPeserta = JSON.parse(localStorage.getItem('dataPesertaTerakhir') || "{}");
         if (!dataPeserta.nama) {
             return Swal.fire("Error", "Data peserta tidak ditemukan di perangkat ini.", "error");
@@ -807,126 +1116,164 @@
         Swal.close();
 
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a5' }); // A5 Landscape
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a5' }); // A5 Landscape: 210 x 148 mm
 
-        // Latar belakang kartu
-        doc.setFillColor(248, 250, 252);
+        // 1. Latar Belakang Halaman (Slate Subtle)
+        doc.setFillColor(241, 245, 249);
         doc.rect(0, 0, 210, 148, 'F');
 
-        // Header (Biru Gelap)
-        doc.setFillColor(30, 58, 138);
-        doc.rect(0, 0, 210, 35, 'F');
-
-        // Aksen Pita Merah
-        doc.setFillColor(239, 68, 68);
-        doc.rect(0, 35, 210, 3, 'F');
-
-        // Judul Kartu
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(22);
-        doc.setFont("helvetica", "bold");
-        doc.text("KARTU PESERTA UJIAN", 105, 18, { align: "center" });
-
-        doc.setFontSize(11);
-        doc.setFont("helvetica", "normal");
-        doc.text("LBB IMMANUEL - COMPUTER BASED TEST (CBT)", 105, 26, { align: "center" });
-
-        // Kotak Konten Utama (Putih)
+        // 2. Kartu Utama (Putih, Sudut Membulat, Border Halus)
         doc.setFillColor(255, 255, 255);
-        doc.roundedRect(10, 45, 190, 90, 5, 5, 'F');
-        doc.setDrawColor(200, 200, 200);
+        doc.roundedRect(6, 6, 198, 136, 4, 4, 'F');
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(6, 6, 198, 136, 4, 4, 'S');
+
+        // 3. Header Kartu (Deep Navy #0F172A + Aksen Biru #2563EB)
+        doc.setFillColor(15, 23, 42);
+        doc.roundedRect(6, 6, 198, 28, 4, 4, 'F');
+        doc.rect(6, 28, 198, 6, 'F'); // ratakan sudut bawah header
+        doc.setFillColor(37, 99, 235);
+        doc.rect(6, 34, 198, 1.8, 'F');
+
+        // Brand & Judul di Header (Kiri)
+        doc.setTextColor(147, 197, 253);
+        doc.setFontSize(8.5);
+        doc.setFont("helvetica", "bold");
+        doc.text("LBB IMMANUEL  •  COMPUTER BASED TEST", 14, 16);
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(17);
+        doc.setFont("helvetica", "bold");
+        doc.text("KARTU PESERTA UJIAN", 14, 26);
+
+        // Badge Jalur / Role di Header (Kanan)
+        const roleLabel = String(dataPeserta.role || "PESERTA").toUpperCase();
+        const isGratis = roleLabel.includes("GRATIS");
+        doc.setFillColor(isGratis ? 22 : 37, isGratis ? 163 : 99, isGratis ? 74 : 235);
+        doc.roundedRect(156, 14, 40, 11, 5.5, 5.5, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text(roleLabel, 176, 20.8, { align: "center" });
+
+        // 4. Kotak Sorotan Nama Peserta (Soft Blue #EFF6FF)
+        doc.setFillColor(239, 246, 255);
+        doc.setDrawColor(191, 219, 254);
+        doc.setLineWidth(0.35);
+        doc.roundedRect(14, 42, 182, 20, 3, 3, 'FD');
+
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "bold");
+        doc.text("NAMA LENGKAP PESERTA", 19, 48.5);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        const namaTampil = doc.splitTextToSize(dataPeserta.nama || "-", 122)[0];
+        doc.text(namaTampil, 19, 56.5);
+
+        // Badge Kelas di Kanan Kotak Nama
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(147, 197, 253);
+        doc.roundedRect(148, 46.5, 43, 11, 2.5, 2.5, 'FD');
+        doc.setTextColor(37, 99, 235);
+        doc.setFontSize(8.5);
+        doc.setFont("helvetica", "bold");
+        doc.text(`KELAS ${dataPeserta.kelas || "-"}`, 169.5, 53.3, { align: "center" });
+
+        // 5. Grid 2 Kolom (Kiri: Identitas, Kanan: Detail Ujian)
+        // ---- KOLOM KIRI ----
+        doc.setTextColor(37, 99, 235);
+        doc.setFontSize(8.5);
+        doc.setFont("helvetica", "bold");
+        doc.text("IDENTITAS PESERTA", 14, 72);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.35);
+        doc.line(14, 74.5, 99, 74.5);
+
+        let leftY = 81;
+        const drawLeftRow = (label, val) => {
+            doc.setTextColor(100, 116, 139);
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "normal");
+            doc.text(label, 14, leftY);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "bold");
+            const lines = doc.splitTextToSize(String(val || "-"), 84);
+            doc.text(lines, 14, leftY + 4.5);
+            leftY += 9.5 + ((lines.length - 1) * 4.5);
+        };
+
+        drawLeftRow("Asal Sekolah", dataPeserta.sekolah || "-");
+        drawLeftRow("Kota / Kabupaten", dataPeserta.kota || "-");
+        drawLeftRow("Email Terdaftar", dataPeserta.email || "-");
+
+        // Garis Pemisah Vertikal
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.35);
+        doc.line(105, 69, 105, 126);
+
+        // ---- KOLOM KANAN ----
+        doc.setTextColor(37, 99, 235);
+        doc.setFontSize(8.5);
+        doc.setFont("helvetica", "bold");
+        doc.text("INFORMASI UJIAN", 111, 72);
+        doc.line(111, 74.5, 196, 74.5);
+
+        let rightY = 81;
+        const drawRightRow = (label, val) => {
+            doc.setTextColor(100, 116, 139);
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "normal");
+            doc.text(label, 111, rightY);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "bold");
+            const lines = doc.splitTextToSize(String(val || "-"), 84);
+            doc.text(lines, 111, rightY + 4.5);
+            rightY += 9.5 + ((lines.length - 1) * 4.5);
+        };
+
+        drawRightRow("Event Pendaftaran", dataPeserta.event || "-");
+        drawRightRow("Mata Pelajaran / Paket", dataPeserta.paket || "-");
+
+        // 2 Mini Stat Box (Durasi & Jumlah Soal)
+        const statY = Math.max(rightY + 1, 108);
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(111, statY, 40, 16, 2.5, 2.5, 'FD');
+        doc.roundedRect(155, statY, 41, 16, 2.5, 2.5, 'FD');
+
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.text("DURASI WAKTU", 131, statY + 5.5, { align: "center" });
+        doc.text("JUMLAH SOAL", 175.5, statY + 5.5, { align: "center" });
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.text(`${dataPeserta.durasi || 120} Menit`, 131, statY + 12.2, { align: "center" });
+        doc.text(`${dataPeserta.jumlahSoal || 0} Butir`, 175.5, statY + 12.2, { align: "center" });
+
+        // 6. Footer Kartu
+        doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.3);
-        doc.roundedRect(10, 45, 190, 90, 5, 5, 'S');
+        doc.line(14, 131, 196, 131);
 
-        // ==== KOLOM KIRI: DATA PESERTA ====
-        doc.setTextColor(30, 58, 138);
-        doc.setFontSize(12);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(100, 116, 139);
+        doc.text("Simpan kartu ini sebagai bukti pendaftaran resmi. Instruksi teknis diumumkan melalui Grup WhatsApp.", 14, 136.5);
+
         doc.setFont("helvetica", "bold");
-        doc.text("DATA PESERTA", 15, 55);
-        doc.setDrawColor(30, 58, 138);
-        doc.setLineWidth(0.5);
-        doc.line(15, 58, 60, 58);
-
-        doc.setTextColor(0, 0, 0);
-        doc.setFontSize(10);
-        const colLeft = 50;
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Nama Lengkap", 15, 68); doc.text(":", 45, 68);
-        doc.setFont("helvetica", "bold"); doc.text(dataPeserta.nama || "-", colLeft, 68);
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Asal Sekolah", 15, 78); doc.text(":", 45, 78);
-        doc.setFont("helvetica", "bold");
-        let sekolahText = doc.splitTextToSize(dataPeserta.sekolah || "-", 48);
-        doc.text(sekolahText, colLeft, 78);
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Kelas / Kota", 15, 88); doc.text(":", 45, 88);
-        doc.setFont("helvetica", "bold");
-        let kelasKotaText = doc.splitTextToSize(`${dataPeserta.kelas || "-"} / ${dataPeserta.kota || "-"}`, 48);
-        doc.text(kelasKotaText, colLeft, 88);
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Email", 15, 98); doc.text(":", 45, 98);
-        doc.setFont("helvetica", "bold");
-        let emailText = doc.splitTextToSize(dataPeserta.email || "-", 48);
-        doc.text(emailText, colLeft, 98);
-
-        doc.setFont("helvetica", "normal");
-        let nextLeftY = 98 + ((emailText.length - 1) * 5) + 10;
-        doc.text("Jalur Daftar", 15, nextLeftY); doc.text(":", 45, nextLeftY);
-        doc.setFont("helvetica", "bold"); doc.text(dataPeserta.role || "-", colLeft, nextLeftY);
-
-        // Garis Pembatas Tengah
-        doc.setDrawColor(220, 220, 220);
-        doc.setLineWidth(0.3);
-        doc.line(105, 52, 105, 128);
-
-        // ==== KOLOM KANAN: INFORMASI UJIAN ====
-        doc.setTextColor(30, 58, 138);
-        doc.setFontSize(12);
-        doc.setFont("helvetica", "bold");
-        doc.text("INFORMASI UJIAN", 110, 55);
-        doc.setDrawColor(30, 58, 138);
-        doc.setLineWidth(0.5);
-        doc.line(110, 58, 155, 58);
-
-        doc.setTextColor(0, 0, 0);
-        doc.setFontSize(10);
-        const colRight = 145;
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Event Daftar", 110, 68); doc.text(":", 140, 68);
-        doc.setFont("helvetica", "bold");
-        let eventText = doc.splitTextToSize(dataPeserta.event || "-", 50);
-        doc.text(eventText, colRight, 68);
-
-        let nextY = 68 + ((eventText.length - 1) * 5) + 10;
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Mata Pelajaran", 110, nextY); doc.text(":", 140, nextY);
-        doc.setFont("helvetica", "bold");
-        let mapelText = doc.splitTextToSize(dataPeserta.paket || "-", 50);
-        doc.text(mapelText, colRight, nextY);
-
-        nextY = nextY + ((mapelText.length - 1) * 5) + 10;
-
-        doc.setFont("helvetica", "normal");
-        doc.text("Durasi Waktu", 110, nextY); doc.text(":", 140, nextY);
-        doc.setFont("helvetica", "bold"); doc.text(`${dataPeserta.durasi || 120} Menit`, colRight, nextY);
-
-        doc.setFont("helvetica", "normal");
-        nextY += 10;
-        doc.text("Jumlah Soal", 110, nextY); doc.text(":", 140, nextY);
-        doc.setFont("helvetica", "bold"); doc.text(`${dataPeserta.jumlahSoal || 0} Butir`, colRight, nextY);
-
-
-        // Catatan Footer Kaki
-        doc.setFontSize(8);
-        doc.setFont("helvetica", "italic");
-        doc.setTextColor(150, 150, 150);
-        doc.text("Simpan kartu ujian ini sebagai bukti pendaftaran. Segala instruksi teknis akan diumumkan melalui Grup WhatsApp.", 105, 142, { align: "center" });
+        doc.setTextColor(37, 99, 235);
+        doc.text("lbbimmanuel.com", 196, 136.5, { align: "right" });
 
         doc.save(`Kartu_Peserta_${dataPeserta.nama.replace(/\s+/g, '_')}.pdf`);
 

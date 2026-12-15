@@ -1812,7 +1812,26 @@ const app = {
             boxNotif.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Sesi Ujian Selesai:</strong><br>Sistem menerapkan kebijakan hak akses (Role) Anda untuk melihat hasil dan pembahasan.';
         }
 
-        // LOGIKA PERINGKAT (TETAP)
+        // TOMBOL SERTIFIKAT PESERTA (selalu tersedia setelah selesai)
+        const btnSertPeserta = document.getElementById('btn-sertifikat-peserta');
+        const btnSertJuara = document.getElementById('btn-sertifikat-juara');
+        if (btnSertJuara) btnSertJuara.style.display = 'none';
+        if (btnSertPeserta) {
+            btnSertPeserta.style.display = 'block';
+            btnSertPeserta.onclick = () => {
+                if (typeof window.bukaSertifikatCBT === 'function') {
+                    window.bukaSertifikatCBT({
+                        mode: 'peserta',
+                        nama: this.userData.nama,
+                        paketId: this.currentPaket.id,
+                        paketJudul: this.currentPaket.judul,
+                        sessionId: this.sessionId
+                    });
+                }
+            };
+        }
+
+        // LOGIKA PERINGKAT + SERTIFIKAT TOP 1-5 (hanya muncul setelah waktu_tutup selesai & skor tidak ditunda)
         if (!this.userData.isAdmin) {
             try {
                 const snap = await db.ref('leaderboard/' + this.currentPaket.id).once('value');
@@ -1829,6 +1848,25 @@ const app = {
                 });
                 let myRank = allSessions.findIndex(x => x.id === this.sessionId) + 1;
                 document.getElementById('hasil-rank').innerText = myRank ? `#${myRank} dari ${allSessions.length}` : '-';
+
+                const waktuTutupMs = this.currentPaket.waktu_tutup ? new Date(this.currentPaket.waktu_tutup).getTime() : 0;
+                const isWaktuTutupLewat = waktuTutupMs > 0 && Date.now() > waktuTutupMs;
+                if (btnSertJuara && !isTundaSkor && isWaktuTutupLewat && myRank >= 1 && myRank <= 5) {
+                    btnSertJuara.style.display = 'block';
+                    btnSertJuara.innerHTML = `<i class="fa-solid fa-award"></i> Unduh Sertifikat Peraih Peringkat ${myRank}`;
+                    btnSertJuara.onclick = () => {
+                        if (typeof window.bukaSertifikatCBT === 'function') {
+                            window.bukaSertifikatCBT({
+                                mode: 'juara',
+                                rank: myRank,
+                                nama: this.userData.nama,
+                                paketId: this.currentPaket.id,
+                                paketJudul: this.currentPaket.judul,
+                                sessionId: this.sessionId
+                            });
+                        }
+                    };
+                }
             } catch (e) {
                 console.error("Gagal hitung rank", e);
                 document.getElementById('hasil-rank').innerText = "-";

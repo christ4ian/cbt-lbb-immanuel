@@ -316,6 +316,17 @@
                 <i class="fa-solid fa-lock"></i> Download Pembahasan (Terkunci)
             </button>
 
+            <div id="area-sertifikat" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                <button id="btn-sertifikat-peserta" class="btn-login"
+                    style="background: linear-gradient(135deg, #004F4F, #008282); color: white; margin-top: 0; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 130, 130, 0.25);">
+                    <i class="fa-solid fa-certificate"></i> Unduh Sertifikat Peserta
+                </button>
+                <button id="btn-sertifikat-juara" class="btn-login"
+                    style="display: none; background: linear-gradient(135deg, #9E7332, #C69749); color: white; margin-top: 0; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(198, 151, 73, 0.35);">
+                    <i class="fa-solid fa-award"></i> Unduh Sertifikat Peraih Peringkat
+                </button>
+            </div>
+
             <button class="btn-login"
                 style="margin-top: 25px; background: white; color: #0f172a; border: 2px solid #e2e8f0; box-shadow: none; width: 100%; padding: 14px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;"
                 onclick="location.reload()">
@@ -372,6 +383,7 @@
                 });
         })();
     </script>
+    <script src="sertifikat.js"></script>
 </body>
 
 </html>
