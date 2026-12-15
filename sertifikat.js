@@ -1,5 +1,5 @@
 // =========================================================================
-// GENERATOR SERTIFIKAT LBB IMMANUEL — TOSKA GEOMETRIK 16:9 (PESERTA & TOP 5)
+// GENERATOR SERTIFIKAT LBB IMMANUEL — TOSKA GEOMETRIK 16:9 (DIRECT PDF)
 // =========================================================================
 (function () {
     function escapeHtml(str) {
@@ -28,177 +28,173 @@
         return Math.abs(hash).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
     }
 
-    window.bukaSertifikatCBT = function (opts) {
-        const nama = escapeHtml(opts.nama || 'Peserta');
-        const paketJudul = escapeHtml(opts.paketJudul || 'Try Out LBB Immanuel');
-        const paketId = String(opts.paketId || 'TO').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 18) || 'TO';
-        const isJuara = opts.mode === 'juara' && Number(opts.rank) >= 1 && Number(opts.rank) <= 5;
-        const rank = Number(opts.rank) || 0;
+    function loadScriptOnce(src, checkFn) {
+        if (checkFn()) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const existing = document.querySelector(`script[src="${src}"]`);
+            if (existing) {
+                existing.addEventListener('load', resolve);
+                existing.addEventListener('error', reject);
+                return;
+            }
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Gagal memuat library: ' + src));
+            document.head.appendChild(s);
+        });
+    }
 
-        const now = new Date();
-        const tahun = now.getFullYear();
-        const tanggalTerbit = formatTanggalIndo(now);
-        const noSertifikat = isJuara
-            ? `LBB-IMM/${tahun}/${paketId}/TOP${rank}`
-            : `LBB-IMM/${tahun}/${paketId}/${buatKodeSingkat(opts.sessionId || nama)}`;
+    function ensureCertFonts() {
+        const href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Poppins:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap';
+        if (!document.querySelector('link[data-lbb-cert-fonts]')) {
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = href;
+            l.setAttribute('data-lbb-cert-fonts', '1');
+            document.head.appendChild(l);
+        }
+        return document.fonts ? document.fonts.ready : Promise.resolve();
+    }
 
-        const subtitleText = isJuara
-            ? `Peraih Peringkat ${rank}`
-            : 'Penghargaan &amp; Apresiasi';
+    function ensureCertStyles() {
+        if (document.getElementById('lbb-cert-style')) return;
+        const style = document.createElement('style');
+        style.id = 'lbb-cert-style';
+        style.textContent = `
+          #lbb-cert-render-host {
+            position: fixed; left: -99999px; top: 0; width: 1280px; height: 720px;
+            overflow: hidden; z-index: -1; pointer-events: none;
+            --toska-950: #002020; --toska-900: #003737; --toska-800: #004F4F;
+            --toska-700: #006767; --toska-600: #008282; --toska-500: #2FA09F;
+            --toska-400: #51BBBA; --toska-200: #8CF3F3; --toska-100: #D1F8F7;
+            --surface: #F3FAF9; --ink-dark: #171D1C; --ink-muted: #3D4949;
+            --gold-600: #9E7332; --gold-500: #C69749; --gold-300: #E5C88B;
+            font-family: 'Poppins', sans-serif; color: #171D1C;
+          }
+          #lbb-cert-render-host * { box-sizing: border-box; margin: 0; padding: 0; }
+          #lbb-cert-render-host .certificate-canvas {
+            position: relative; width: 1280px; height: 720px;
+            background: linear-gradient(135deg, #002020 0%, #006767 48%, #008282 100%);
+            padding: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+          }
+          #lbb-cert-render-host .outer-geo { position: absolute; inset: 0; pointer-events: none; }
+          #lbb-cert-render-host .certificate-sheet {
+            position: relative; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 50% 48%, #FFFFFF 0%, #F3FAF9 58%, #E2F4F3 100%);
+            border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 36px 92px 34px 92px;
+            box-shadow: 0 26px 60px rgba(0, 20, 20, 0.5), 0 0 0 2px rgba(229, 200, 139, 0.6);
+          }
+          #lbb-cert-render-host .sheet-geo-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+          #lbb-cert-render-host .inner-border-outer { position: absolute; inset: 14px; border: 2px solid #008282; pointer-events: none; z-index: 1; }
+          #lbb-cert-render-host .inner-border-inner { position: absolute; inset: 22px; border: 1.2px solid rgba(198, 151, 73, 0.72); pointer-events: none; z-index: 1; }
+          #lbb-cert-render-host .cert-header { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+          #lbb-cert-render-host .logo-slot {
+            display: flex; align-items: center; justify-content: center; gap: 16px;
+            background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(0, 130, 130, 0.22);
+            padding: 8px 24px 8px 12px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 79, 79, 0.08);
+          }
+          #lbb-cert-render-host .logo-img { width: 64px; height: 64px; border-radius: 11px; object-fit: cover; border: 1.5px solid rgba(0, 130, 130, 0.28); }
+          #lbb-cert-render-host .org-title-wrap { display: flex; flex-direction: column; align-items: flex-start; }
+          #lbb-cert-render-host .org-name { font-size: 16px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #003737; line-height: 1.2; }
+          #lbb-cert-render-host .org-tagline { font-size: 10px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #008282; }
+          #lbb-cert-render-host .cert-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
+          #lbb-cert-render-host .cert-title {
+            font-family: 'Playfair Display', serif; font-size: 60px; font-weight: 800; letter-spacing: 0.16em;
+            line-height: 1.02; color: #003737; text-transform: uppercase; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+          }
+          #lbb-cert-render-host .cert-subtitle {
+            margin-top: 8px; display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(90deg, #003737, #008282, #003737);
+            color: #FFFFFF; padding: 7px 34px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase;
+            box-shadow: 0 6px 16px rgba(0, 79, 79, 0.22);
+          }
+          #lbb-cert-render-host .geo-divider { margin: 16px 0 14px 0; display: flex; align-items: center; gap: 12px; width: 480px; }
+          #lbb-cert-render-host .geo-line { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, #2FA09F, #C69749); }
+          #lbb-cert-render-host .geo-line.right { background: linear-gradient(90deg, #C69749, #2FA09F, transparent); }
+          #lbb-cert-render-host .presented-to { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #006767; margin-bottom: 4px; }
+          #lbb-cert-render-host .recipient-name {
+            font-family: 'Playfair Display', serif; font-style: italic; font-size: 46px; font-weight: 700;
+            line-height: 1.15; color: #003737; padding: 0 42px 8px 42px;
+            border-bottom: 2px solid #008282; position: relative;
+          }
+          #lbb-cert-render-host .citation-text { margin-top: 16px; max-width: 780px; font-size: 13.5px; line-height: 1.68; color: #3D4949; }
+          #lbb-cert-render-host .citation-highlight { display: block; margin: 4px 0; font-size: 17px; font-weight: 600; color: #003737; }
+          #lbb-cert-render-host .cert-footer { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 280px 1fr; align-items: center; gap: 20px; padding: 6px 24px 0 24px; }
+          #lbb-cert-render-host .footer-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; background: rgba(255, 255, 255, 0.82); border-left: 3px solid #008282; padding: 8px 14px; border-radius: 0 6px 6px 0; }
+          #lbb-cert-render-host .meta-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #3D4949; }
+          #lbb-cert-render-host .meta-key { font-weight: 600; color: #004F4F; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
+          #lbb-cert-render-host .meta-val { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #171D1C; }
+          #lbb-cert-render-host .signatory-card {
+            display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(0, 130, 130, 0.25);
+            border-top: 3px solid #006767; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 79, 79, 0.08);
+          }
+          #lbb-cert-render-host .sig-label { font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #9E7332; margin-bottom: 3px; }
+          #lbb-cert-render-host .sig-name { font-size: 15px; font-weight: 700; color: #003737; letter-spacing: 0.02em; }
+          #lbb-cert-render-host .sig-role { font-size: 11px; font-weight: 500; color: #008282; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+          #lbb-cert-render-host .footer-seal {
+            display: flex; align-items: center; justify-content: flex-end; gap: 12px; justify-self: end;
+            background: rgba(255, 255, 255, 0.86); border-right: 3px solid #008282;
+            padding: 7px 14px 7px 16px; border-radius: 6px 0 0 6px; margin-right: 28px; box-shadow: 0 4px 12px rgba(0, 79, 79, 0.06);
+          }
+          #lbb-cert-render-host .seal-caption { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+          #lbb-cert-render-host .seal-title { font-family: 'Spline Sans Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: #004F4F; text-transform: uppercase; }
+          #lbb-cert-render-host .seal-sub { font-size: 10px; color: #3D4949; }
+        `;
+        document.head.appendChild(style);
+    }
 
-        const subtitleStyle = isJuara
-            ? 'background: linear-gradient(90deg, #7C5318, #C69749, #7C5318);'
-            : '';
+    window.bukaSertifikatCBT = async function (opts) {
+        if (window.Swal) {
+            Swal.fire({
+                title: 'Menyiapkan Sertifikat PDF...',
+                text: 'Mohon tunggu sebentar, sedang merender desain 16:9 resolusi tinggi.',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+        }
 
-        const citationHtml = isJuara
-            ? `Atas prestasi gemilang sebagai <strong>Peraih Peringkat ${rank}</strong> dalam kegiatan
-               <span class="citation-highlight">${paketJudul}</span>
-               yang diselenggarakan oleh <strong>LBB Immanuel</strong>.`
-            : `Atas partisipasi aktif dan dedikasi sebagai <strong>Peserta</strong> dalam kegiatan
-               <span class="citation-highlight">${paketJudul}</span>
-               yang diselenggarakan oleh <strong>LBB Immanuel</strong>.`;
+        try {
+            await Promise.all([
+                loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => typeof window.html2canvas === 'function'),
+                loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF)),
+                ensureCertFonts()
+            ]);
+            ensureCertStyles();
 
-        const logoUrl = new URL('logo-immanuel.jpg', window.location.href).href;
+            const nama = escapeHtml(opts.nama || 'Peserta');
+            const paketJudul = escapeHtml(opts.paketJudul || 'Try Out LBB Immanuel');
+            const paketId = String(opts.paketId || 'TO').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 18) || 'TO';
+            const isJuara = opts.mode === 'juara' && Number(opts.rank) >= 1 && Number(opts.rank) <= 5;
+            const rank = Number(opts.rank) || 0;
 
-        const html = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=1280, initial-scale=1.0" />
-  <title>Sertifikat ${isJuara ? 'Peringkat ' + rank : 'Peserta'} — ${nama}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Poppins:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --toska-950: #002020; --toska-900: #003737; --toska-800: #004F4F;
-      --toska-700: #006767; --toska-600: #008282; --toska-500: #2FA09F;
-      --toska-400: #51BBBA; --toska-200: #8CF3F3; --toska-100: #D1F8F7;
-      --surface: #F3FAF9; --ink-dark: #171D1C; --ink-muted: #3D4949;
-      --gold-600: #9E7332; --gold-500: #C69749; --gold-300: #E5C88B;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    @page { size: 1280px 720px; margin: 0; }
-    body {
-      background: #0F172A;
-      font-family: 'Poppins', sans-serif;
-      color: var(--ink-dark);
-      -webkit-font-smoothing: antialiased;
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-      gap: 16px;
-    }
-    .print-toolbar {
-      width: 1280px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #1E293B;
-      color: #F8FAFC;
-      padding: 12px 20px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-    }
-    .print-toolbar button {
-      background: #008282;
-      color: #fff;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-family: inherit;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .print-toolbar button:hover { background: #006767; }
-    @media print {
-      body { padding: 0; margin: 0; background: var(--toska-800); display: block; }
-      .print-toolbar { display: none !important; }
-    }
-    .certificate-canvas {
-      position: relative; width: 1280px; height: 720px;
-      background: linear-gradient(135deg, var(--toska-950) 0%, var(--toska-700) 48%, var(--toska-600) 100%);
-      padding: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .outer-geo { position: absolute; inset: 0; pointer-events: none; }
-    .certificate-sheet {
-      position: relative; width: 100%; height: 100%;
-      background: radial-gradient(ellipse at 50% 48%, #FFFFFF 0%, var(--surface) 58%, #E2F4F3 100%);
-      border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;
-      justify-content: space-between; padding: 36px 92px 34px 92px;
-      box-shadow: 0 26px 60px rgba(0, 20, 20, 0.5), 0 0 0 2px rgba(229, 200, 139, 0.6);
-    }
-    .sheet-geo-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-    .inner-border-outer { position: absolute; inset: 14px; border: 2px solid var(--toska-600); pointer-events: none; z-index: 1; }
-    .inner-border-inner { position: absolute; inset: 22px; border: 1.2px solid rgba(198, 151, 73, 0.72); pointer-events: none; z-index: 1; }
-    .cert-header { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .logo-slot {
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(0, 130, 130, 0.22);
-      padding: 8px 24px 8px 12px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 79, 79, 0.08);
-    }
-    .logo-img { width: 64px; height: 64px; border-radius: 11px; object-fit: cover; border: 1.5px solid rgba(0, 130, 130, 0.28); }
-    .org-title-wrap { display: flex; flex-direction: column; align-items: flex-start; }
-    .org-name { font-size: 16px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--toska-900); line-height: 1.2; }
-    .org-tagline { font-size: 10px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--toska-600); }
-    .cert-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .cert-title {
-      font-family: 'Playfair Display', serif; font-size: 60px; font-weight: 800; letter-spacing: 0.16em;
-      line-height: 1.02; color: var(--toska-900); text-transform: uppercase; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
-    }
-    .cert-subtitle {
-      margin-top: 8px; display: inline-flex; align-items: center; gap: 10px;
-      background: linear-gradient(90deg, var(--toska-900), var(--toska-600), var(--toska-900));
-      color: #FFFFFF; padding: 6px 32px;
-      clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%);
-      font-size: 11.5px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase;
-      box-shadow: 0 6px 16px rgba(0, 79, 79, 0.22);
-    }
-    .geo-divider { margin: 16px 0 14px 0; display: flex; align-items: center; gap: 12px; width: 480px; }
-    .geo-line { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, var(--toska-500), var(--gold-500)); }
-    .geo-line.right { background: linear-gradient(90deg, var(--gold-500), var(--toska-500), transparent); }
-    .presented-to { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--toska-700); margin-bottom: 4px; }
-    .recipient-name {
-      font-family: 'Playfair Display', serif; font-style: italic; font-size: 46px; font-weight: 700;
-      line-height: 1.15; color: var(--toska-900); padding: 0 42px 8px 42px;
-      border-bottom: 2px solid var(--toska-600); position: relative;
-    }
-    .recipient-name::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -5px; height: 1.5px; background: var(--gold-500); }
-    .citation-text { margin-top: 16px; max-width: 780px; font-size: 13.5px; line-height: 1.68; color: var(--ink-muted); }
-    .citation-highlight { display: block; margin: 4px 0; font-size: 17px; font-weight: 600; color: var(--toska-900); }
-    .cert-footer { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 280px 1fr; align-items: center; gap: 20px; padding: 6px 24px 0 24px; }
-    .footer-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; background: rgba(255, 255, 255, 0.78); border-left: 3px solid var(--toska-600); padding: 8px 14px; border-radius: 0 6px 6px 0; }
-    .meta-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-muted); }
-    .meta-key { font-weight: 600; color: var(--toska-800); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
-    .meta-val { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: var(--ink-dark); }
-    .signatory-card {
-      display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 130, 130, 0.25);
-      border-top: 3px solid var(--toska-700); border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 79, 79, 0.08);
-    }
-    .sig-label { font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-600); margin-bottom: 3px; }
-    .sig-name { font-size: 15px; font-weight: 700; color: var(--toska-900); letter-spacing: 0.02em; }
-    .sig-role { font-size: 11px; font-weight: 500; color: var(--toska-600); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
-    .footer-seal {
-      display: flex; align-items: center; justify-content: flex-end; gap: 12px; justify-self: end;
-      background: rgba(255, 255, 255, 0.84); border-right: 3px solid var(--toska-600);
-      padding: 7px 14px 7px 16px; border-radius: 6px 0 0 6px; margin-right: 28px; box-shadow: 0 4px 12px rgba(0, 79, 79, 0.06);
-    }
-    .seal-caption { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-    .seal-title { font-family: 'Spline Sans Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--toska-800); text-transform: uppercase; }
-    .seal-sub { font-size: 10px; color: var(--ink-muted); }
-  </style>
-</head>
-<body>
-  <div class="print-toolbar">
-    <div><strong>Sertifikat LBB Immanuel</strong> — Pilih "Simpan sebagai PDF" (Landscape, tanpa margin) saat mencetak.</div>
-    <button onclick="window.print()">Unduh / Cetak PDF (16:9)</button>
-  </div>
+            const now = new Date();
+            const tahun = now.getFullYear();
+            const tanggalTerbit = formatTanggalIndo(now);
+            const noSertifikat = isJuara
+                ? `LBB-IMM/${tahun}/${paketId}/TOP${rank}`
+                : `LBB-IMM/${tahun}/${paketId}/${buatKodeSingkat(opts.sessionId || nama)}`;
 
+            const subtitleText = isJuara ? `Peraih Peringkat ${rank}` : 'Penghargaan &amp; Apresiasi';
+            const subtitleStyle = isJuara ? 'background: linear-gradient(90deg, #7C5318, #C69749, #7C5318);' : '';
+            const citationHtml = isJuara
+                ? `Atas prestasi gemilang sebagai <strong>Peraih Peringkat ${rank}</strong> dalam kegiatan
+                   <span class="citation-highlight">${paketJudul}</span>
+                   yang diselenggarakan oleh <strong>LBB Immanuel</strong>.`
+                : `Atas partisipasi aktif dan dedikasi sebagai <strong>Peserta</strong> dalam kegiatan
+                   <span class="citation-highlight">${paketJudul}</span>
+                   yang diselenggarakan oleh <strong>LBB Immanuel</strong>.`;
+
+            const logoUrl = new URL('logo-immanuel.jpg', window.location.href).href;
+
+            let host = document.getElementById('lbb-cert-render-host');
+            if (host) host.remove();
+            host = document.createElement('div');
+            host.id = 'lbb-cert-render-host';
+            host.innerHTML = `
   <div class="certificate-canvas">
     <svg class="outer-geo" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -295,7 +291,7 @@
 
       <header class="cert-header">
         <div class="logo-slot">
-          <img class="logo-img" src="${logoUrl}" alt="Logo LBB Immanuel" />
+          <img class="logo-img" src="${logoUrl}" alt="Logo LBB Immanuel" crossorigin="anonymous" />
           <div class="org-title-wrap">
             <span class="org-name">LBB Immanuel</span>
             <span class="org-tagline">Lembaga Bimbingan Belajar</span>
@@ -355,21 +351,52 @@
         </div>
       </footer>
     </div>
-  </div>
-</body>
-</html>`;
+  </div>`;
+            document.body.appendChild(host);
 
-        const win = window.open('', '_blank', 'width=1320,height=820');
-        if (!win) {
-            if (window.Swal) {
-                Swal.fire('Popup Diblokir', 'Izinkan popup di browser Anda untuk membuka & mencetak sertifikat.', 'warning');
-            } else {
-                alert('Izinkan popup di browser Anda untuk membuka sertifikat.');
+            // Tunggu gambar logo selesai termuat
+            const imgEl = host.querySelector('.logo-img');
+            if (imgEl && !imgEl.complete) {
+                await new Promise(resolve => {
+                    imgEl.onload = resolve;
+                    imgEl.onerror = resolve;
+                });
             }
-            return;
+
+            const canvas = await window.html2canvas(host.querySelector('.certificate-canvas'), {
+                width: 1280,
+                height: 720,
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#004F4F'
+            });
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'landscape',
+                unit: 'px',
+                format: [1280, 720],
+                hotfixes: ['px_scaling']
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.96);
+            doc.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
+
+            const safeNama = String(opts.nama || 'Peserta').trim().replace(/[^a-zA-Z0-9]+/g, '_');
+            const fileName = isJuara
+                ? `Sertifikat_Peringkat_${rank}_${safeNama}.pdf`
+                : `Sertifikat_Peserta_${safeNama}.pdf`;
+
+            doc.save(fileName);
+            host.remove();
+            if (window.Swal) Swal.close();
+        } catch (err) {
+            console.error('Gagal merender sertifikat:', err);
+            const host = document.getElementById('lbb-cert-render-host');
+            if (host) host.remove();
+            if (window.Swal) {
+                Swal.fire('Gagal Membuat Sertifikat', err.message || 'Terjadi kesalahan saat merender PDF.', 'error');
+            }
         }
-        win.document.open();
-        win.document.write(html);
-        win.document.close();
     };
 })();
