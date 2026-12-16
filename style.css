@@ -78,6 +78,7 @@ body {
     font-family: var(--font-sans);
     color: var(--text-primary);
     overflow: hidden;
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -650,6 +651,20 @@ input[readonly] {
 #view-ujian {
     position: relative;
     background-color: var(--bg-canvas);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#view-ujian input,
+#view-ujian textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+#view-ujian img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
 }
 
 /* Calm top band behind floating sheet on desktop */

@@ -859,7 +859,7 @@ const app = {
                     extraOnInput = "this.value=this.value.replace(new RegExp('[^0-9.,+*()^:=/ -]', 'g'), ''); ";
                 }
 
-                const inputHtml = `<input type="${inputType}" ${stepAttr} value="${val.replace(/"/g, '&quot;')}" oninput="${extraOnInput}app.inputIsian('${i}', this.value)" style="border:2px solid #cbd5e1; background:#f8fafc; padding:8px 15px; border-radius:8px; font-weight:bold; font-size:1.1rem; color:var(--primary); width:${boxWidth}px; max-width:100%; text-align:center; display:inline-block; transition: all 0.2s ease; outline:none;" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.2)';" onblur="this.style.borderColor='#cbd5e1'; this.style.boxShadow='none';">`;
+                const inputHtml = `<input type="${inputType}" ${stepAttr} autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" value="${val.replace(/"/g, '&quot;')}" oninput="${extraOnInput}app.inputIsian('${i}', this.value)" style="border:2px solid #cbd5e1; background:#f8fafc; padding:8px 15px; border-radius:8px; font-weight:bold; font-size:1.1rem; color:var(--primary); width:${boxWidth}px; max-width:100%; text-align:center; display:inline-block; transition: all 0.2s ease; outline:none;" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.2)';" onblur="this.style.borderColor='#cbd5e1'; this.style.boxShadow='none';">`;
 
                 textPertanyaan = textPertanyaan.split(placeholder).join(inputHtml);
             });
@@ -1436,8 +1436,29 @@ const app = {
 
     confirmSubmit: function () {
         this.captureSnapshot('end');
+        let belumDijawab = 0;
+        let jumlahRagu = 0;
+        if (this.currentPaket && Array.isArray(this.currentPaket.soal)) {
+            this.currentPaket.soal.forEach((_, i) => {
+                const ans = this.answers[i];
+                const isAns = ans && (
+                    (Array.isArray(ans) && ans.length > 0) ||
+                    (typeof ans === 'object' && ((ans.images && ans.images.length > 0) || ans.imageUrl || Object.keys(ans).length > 0)) ||
+                    (typeof ans === 'string' && ans.length > 0)
+                );
+                if (!isAns) belumDijawab++;
+                if (this.ragu[i]) jumlahRagu++;
+            });
+        }
+        let infoHtml = 'Yakin ingin mengakhiri ujian dan mengumpulkan jawaban?';
+        if (belumDijawab > 0 || jumlahRagu > 0) {
+            const parts = [];
+            if (belumDijawab > 0) parts.push(`<b>${belumDijawab} soal belum dijawab</b>`);
+            if (jumlahRagu > 0) parts.push(`<b>${jumlahRagu} soal ditandai ragu-ragu</b>`);
+            infoHtml = `Masih ada ${parts.join(' dan ')}.<br><br>Tetap ingin mengumpulkan sekarang?`;
+        }
         Swal.fire({
-            title: 'Konfirmasi', text: "Yakin ingin mengakhiri ujian?", icon: 'question', showCancelButton: true, confirmButtonColor: '#28a745', confirmButtonText: 'Ya, Kumpulkan'
+            title: 'Kumpulkan ujian?', html: infoHtml, icon: (belumDijawab > 0 || jumlahRagu > 0) ? 'warning' : 'question', showCancelButton: true, confirmButtonColor: '#059669', confirmButtonText: 'Ya, Kumpulkan', cancelButtonText: 'Periksa Lagi'
         }).then((res) => { if (res.isConfirmed) this.submitData(false); });
     },
 
@@ -2161,6 +2182,52 @@ window.addEventListener('focus', function () {
     }
 });
 
+// DETEKSI OVERLAY SISTEM (Circle to Search, Google Assistant, Floating Bubble, Split-Screen)
+let overlayBlurTimer = null;
+window.addEventListener('blur', function () {
+    const viewUjian = document.getElementById('view-ujian');
+    const isLagiUjian = viewUjian && viewUjian.classList.contains('active-view');
+    if (!isLagiUjian) return;
+    if (typeof app !== 'undefined' && (app.demoMode || app.isPickingFile || app.isUploadingFile || (app.userData && app.userData.isAdmin))) return;
+    clearTimeout(overlayBlurTimer);
+    overlayBlurTimer = setTimeout(() => {
+        // Hanya tangkap jika tab masih 'visible' (overlay di atas browser, bukan pindah tab biasa yang sudah ditangani visibilitychange)
+        if (document.visibilityState === 'visible' && !document.hasFocus()) {
+            if (typeof app !== 'undefined' && (app.isPickingFile || app.isUploadingFile)) return;
+            cheatCount++;
+            if (typeof app !== 'undefined' && app.saveRealtime) app.saveRealtime();
+            Swal.fire({
+                title: 'Peringatan Sistem',
+                text: 'Fokus layar ujian terdeteksi berpindah ke overlay atau fitur lain (seperti Circle to Search / asisten). Aktivitas ini telah dicatat.',
+                icon: 'warning',
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Saya Mengerti'
+            });
+        }
+    }, 350);
+});
+
+// SCREEN WAKE LOCK: Jaga agar layar HP tidak mati sendiri saat membaca soal panjang
+let cbtWakeLock = null;
+async function requestCbtWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    const viewUjian = document.getElementById('view-ujian');
+    if (!viewUjian || !viewUjian.classList.contains('active-view')) return;
+    try {
+        cbtWakeLock = await navigator.wakeLock.request('screen');
+        cbtWakeLock.addEventListener('release', () => { cbtWakeLock = null; });
+    } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestCbtWakeLock();
+});
+setInterval(() => {
+    const viewUjian = document.getElementById('view-ujian');
+    if (viewUjian && viewUjian.classList.contains('active-view') && !cbtWakeLock && document.visibilityState === 'visible') {
+        requestCbtWakeLock();
+    }
+}, 15000);
+
 // Event listener Clipboard Paste (Ctrl+V) untuk Lembar Esai
 document.addEventListener('paste', function (e) {
     const viewUjian = document.getElementById('view-ujian');
@@ -2270,6 +2337,25 @@ document.addEventListener('paste', function (e) {
         const tag = e.target.tagName;
         const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable;
         if (e.key === 'Backspace' && !isInput) {
+            e.preventDefault();
+        }
+
+        // Cegah Ctrl+C / Ctrl+A / Ctrl+P / Ctrl+U saat ujian (di luar input isian & demo)
+        if (!(typeof app !== 'undefined' && app.demoMode) && !isInput && (e.ctrlKey || e.metaKey)) {
+            const k = (e.key || '').toLowerCase();
+            if (k === 'c' || k === 'a' || k === 'p' || k === 'u') {
+                e.preventDefault();
+            }
+        }
+    });
+
+    // Cegah klik kanan / long-press menu konteks di layar ujian (di luar input & demo)
+    document.addEventListener('contextmenu', function (e) {
+        const viewUjian = document.getElementById('view-ujian');
+        if (!viewUjian || !viewUjian.classList.contains('active-view')) return;
+        if (typeof app !== 'undefined' && app.demoMode) return;
+        const tag = e.target.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
             e.preventDefault();
         }
     });
