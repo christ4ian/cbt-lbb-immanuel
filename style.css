@@ -562,7 +562,11 @@ body.swal2-height-auto {
 }
 
 .petunjuk-box-wide table {
-    width: 100%;
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border-collapse: collapse;
     margin: 12px 0;
     font-size: 0.875rem;
@@ -1208,8 +1212,13 @@ input[readonly] {
 
 .text-center { text-align: center; }
 
-.soal-text table {
-    width: auto;
+.soal-text table,
+#panel-stimulus table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border-collapse: collapse;
     margin: 16px 0;
     font-family: inherit;
