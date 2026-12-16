@@ -2041,7 +2041,13 @@ mjx-container[display="true"] {
     }
 
     .soal-text {
-        font-size: 1.0625rem;
+        font-size: 0.96875rem;
+        line-height: 1.65;
+    }
+
+    .opsi-item .text {
+        font-size: 0.9375rem;
+        line-height: 1.55;
     }
 
     .soal-text img,
