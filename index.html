@@ -11,7 +11,7 @@
 
     <!-- PWA Settings -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#047857">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -22,11 +22,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Open+Sans:wght@400;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20260823">
+    <link rel="stylesheet" href="style.css?v=20261216m">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
@@ -68,271 +68,320 @@
 
     <div id="overlay" onclick="toggleSidebar()"></div>
 
+    <!-- ===================================== -->
+    <!-- VIEW 1: LOGIN                         -->
+    <!-- ===================================== -->
     <section id="view-login" class="active-view">
-        <div class="login-bg-wave"></div>
+        <div class="login-bg-wave" aria-hidden="true">
+            <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+                <defs>
+                    <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"></path>
+                </defs>
+                <g class="wave-parallax">
+                    <use href="#gentle-wave" x="48" y="0" fill="rgba(250,250,250,0.7)"></use>
+                    <use href="#gentle-wave" x="48" y="3" fill="rgba(250,250,250,0.5)"></use>
+                    <use href="#gentle-wave" x="48" y="5" fill="rgba(250,250,250,0.3)"></use>
+                    <use href="#gentle-wave" x="48" y="7" fill="#fafafa"></use>
+                </g>
+            </svg>
+        </div>
         <div class="login-container">
             <div class="login-header">
                 <div class="logo-circle">
                     <img src="assets/logo-immanuel.jpg" alt="Logo LBB Immanuel" class="logo-img">
                 </div>
-                <h2>LBB IMMANUEL</h2>
-                <p>Computer Based Test System</p>
+                <h2>LBB Immanuel</h2>
+                <p>Ruang ujian online</p>
             </div>
 
             <div class="login-form-box">
-                <h3>Selamat Datang</h3>
-                <p class="subtitle">Silakan login dengan paket soal yang tersedia</p>
+                <h3>Siap mengerjakan?</h3>
+                <p class="subtitle">Pilih paket soal, lalu masuk dengan email yang kamu daftarkan di LBB Immanuel.</p>
 
                 <div class="input-group">
-                    <span class="input-icon"><i class="fa-solid fa-book"></i></span>
-                    <select id="input-paket">
-                        <option value="">-- Memuat Paket Soal --</option>
-                    </select>
+                    <label class="field-label" for="input-paket">Paket soal</label>
+                    <div class="input-wrap">
+                        <span class="input-icon"><i class="fa-solid fa-book-open"></i></span>
+                        <select id="input-paket">
+                            <option value="">Memuat paket soal...</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="input-group">
-                    <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
-                    <input type="email" id="input-email" placeholder="Masukkan Email">
+                    <label class="field-label" for="input-email">Email terdaftar</label>
+                    <div class="input-wrap">
+                        <span class="input-icon"><i class="fa-regular fa-envelope"></i></span>
+                        <input type="email" id="input-email" placeholder="contoh: nama@email.com" autocomplete="email">
+                    </div>
                 </div>
 
                 <button class="btn-login" onclick="app.gotoData()">
-                    LOGIN CBT <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Masuk ke ruang ujian</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <button type="button" class="btn-tutorial" onclick="startDemo()">
+                    <i class="fa-regular fa-circle-play"></i>
+                    <span>Pertama kali? Coba tutorial CBT</span>
                 </button>
 
                 <div id="pwa-install-banner" class="pwa-install-card" style="display:none;" onclick="app.promptPWAInstall()">
                     <div class="pwa-card-content">
                         <div class="pwa-icon-wrapper">
                             <img src="assets/logo-immanuel.jpg" alt="Logo" class="pwa-app-icon">
-                            <span class="pwa-badge-pulse"></span>
                         </div>
                         <div class="pwa-text-wrapper">
-                            <div class="pwa-card-title">Install Aplikasi CBT</div>
-                            <div class="pwa-card-subtitle">Mode Layar Penuh & Bebas Tab</div>
+                            <div class="pwa-card-title">Pasang aplikasi CBT</div>
+                            <div class="pwa-card-subtitle">Mode layar penuh tanpa bilah browser</div>
                         </div>
                     </div>
                     <div class="pwa-btn-action">
-                        <span>Install</span>
+                        <span>Pasang</span>
                         <i class="fa-solid fa-download"></i>
                     </div>
                 </div>
 
                 <div class="login-footer-text">
-                    &copy; 2026 LBB Immanuel. All rights reserved.
+                    &copy; 2026 LBB Immanuel
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- ===================================== -->
+    <!-- VIEW 2: DATA PESERTA                  -->
+    <!-- ===================================== -->
     <section id="view-data" class="hidden-view">
         <header class="top-bar">
-            <div class="brand">DATA PESERTA</div>
+            <div class="top-bar-inner">
+                <div class="brand-group">
+                    <img src="assets/logo-immanuel.jpg" alt="Logo LBB Immanuel" class="brand-logo-sm">
+                    <div class="brand">Konfirmasi data peserta</div>
+                </div>
+            </div>
         </header>
 
         <div class="container-data">
-            <div class="card-info-wide">
-                <h4><i class="fa-solid fa-circle-info"></i> Informasi Ujian</h4>
+            <div class="data-grid">
+                <div class="card-info-wide">
+                    <h4><i class="fa-regular fa-file-lines"></i> Informasi ujian</h4>
 
-                <div class="info-row">
-                    <span class="label">Mata Uji :</span>
-                    <span class="value" id="info-mapel">-</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Waktu :</span>
-                    <span class="value" id="info-waktu">0 Menit</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Jumlah Soal :</span>
-                    <span class="value" id="info-jml-soal">0 Butir</span>
-                </div>
+                    <div class="info-row">
+                        <span class="label">Mata uji</span>
+                        <span class="value" id="info-mapel">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Alokasi waktu</span>
+                        <span class="value tabular" id="info-waktu">0 Menit</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Jumlah soal</span>
+                        <span class="value tabular" id="info-jml-soal">0 Butir</span>
+                    </div>
 
-                <div class="info-row-petunjuk">
-                    <span class="label"
-                        style="margin-bottom: 12px; display: block; font-weight: bold; color: #6c757d;">Petunjuk Ujian
-                        :</span>
-                    <div class="petunjuk-box-wide">
-                        <ul id="info-petunjuk-list"></ul>
+                    <div class="info-row-petunjuk">
+                        <span class="petunjuk-heading">Petunjuk pengerjaan</span>
+                        <div class="petunjuk-box-wide">
+                            <ul id="info-petunjuk-list"></ul>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="card-input">
-                <h4><i class="fa-solid fa-user-pen"></i> Identitas Peserta</h4>
+                <div class="card-input">
+                    <h4><i class="fa-regular fa-id-card"></i> Identitas peserta</h4>
 
-                <div class="form-group">
-                    <label>Nama Lengkap</label>
-                    <input type="text" id="data-nama" readonly placeholder="Memuat nama...">
+                    <div class="form-group">
+                        <label for="data-nama">Nama lengkap</label>
+                        <input type="text" id="data-nama" readonly placeholder="Memuat data...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data-sekolah">Asal sekolah</label>
+                        <input type="text" id="data-sekolah" readonly placeholder="Memuat data...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data-kelas">Kelas</label>
+                        <input type="text" id="data-kelas" readonly placeholder="Memuat data...">
+                    </div>
+
+                    <button class="btn-start" onclick="app.startUjian()">
+                        <span>Mulai mengerjakan</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
                 </div>
-
-                <div class="form-group">
-                    <label>Asal Sekolah</label>
-                    <input type="text" id="data-sekolah" readonly placeholder="Memuat sekolah...">
-                </div>
-
-                <div class="form-group">
-                    <label>Kelas</label>
-                    <input type="text" id="data-kelas" readonly placeholder="Memuat kelas...">
-                </div>
-
-                <button class="btn-start" onclick="app.startUjian()">
-                    MULAI MENGERJAKAN <i class="fa-solid fa-play"></i>
-                </button>
             </div>
         </div>
     </section>
 
+    <!-- ===================================== -->
+    <!-- VIEW 3: UJIAN (FLOATING DESKTOP)      -->
+    <!-- ===================================== -->
     <section id="view-ujian" class="hidden-view">
-        <!-- TOP NAVBAR -->
+        <!-- TOP BAR / BACKDROP -->
         <header class="ujian-header">
-            <div class="header-left">
-                <div class="siswa-info" style="color: white;">
-                    <span id="disp-nama" style="font-size: 1.1rem;">Nama Siswa</span>
-                    <small id="disp-mapel" style="font-size: 0.85rem; opacity: 0.9;">Matematika</small>
+            <div class="ujian-header-inner">
+                <div class="header-left">
+                    <img src="assets/logo-immanuel.jpg" alt="Logo LBB Immanuel" class="header-logo">
+                    <div class="siswa-info">
+                        <span id="disp-nama">Nama Siswa</span>
+                        <small id="disp-mapel">Mata Pelajaran</small>
+                    </div>
                 </div>
-            </div>
-            <div class="header-right">
-                <button class="btn-logout" onclick="app.logout()">
-                    <i class="fa-solid fa-power-off"></i> <span class="desktop-only">Logout</span>
-                </button>
+                <div class="header-right">
+                    <span class="autosave-hint desktop-only" title="Jawaban tersimpan otomatis">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Tersimpan otomatis
+                    </span>
+                    <button class="btn-logout" onclick="app.logout()" title="Keluar dari sesi ujian">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="desktop-only">Keluar</span>
+                    </button>
+                </div>
             </div>
         </header>
 
-        <!-- TOOLBAR UJIAN -->
-        <div class="ujian-toolbar">
-            <div class="tool-left">
-                <span class="badge-nomor">Soal nomor <span id="nomor-soal">1</span></span>
-            </div>
+        <!-- FLOATING SHEET STAGE (Desktop) / FULL-SCREEN (Mobile) -->
+        <div class="exam-stage">
+            <div class="exam-sheet">
+                <!-- TOOLBAR UJIAN -->
+                <div class="ujian-toolbar">
+                    <div class="tool-left">
+                        <span class="badge-nomor">
+                            Soal <strong id="nomor-soal" class="tabular">1</strong>
+                        </span>
+                    </div>
 
-            <div class="tool-right">
-                <!-- Timer -->
-                <div class="timer-badge" id="timer-display">
-                    <i class="fa-regular fa-clock"></i> <span id="time-val">00:00:00</span>
-                </div>
+                    <div class="tool-right">
+                        <!-- Timer -->
+                        <div class="timer-badge" id="timer-display" aria-label="Sisa waktu">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="time-val" class="tabular">00:00:00</span>
+                        </div>
 
-                <!-- Font Resizer -->
-                <div class="font-resizer">
-                    <span onclick="app.setFont(1)" style="font-size: 12px">A</span>
-                    <span onclick="app.setFont(2)" class="active" style="font-size: 15px">A</span>
-                    <span onclick="app.setFont(3)" style="font-size: 18px">A</span>
-                </div>
+                        <!-- Font Resizer -->
+                        <div class="font-resizer" role="group" aria-label="Ukuran teks soal">
+                            <span onclick="app.setFont(1)" style="font-size: 12px" title="Teks kecil">A</span>
+                            <span onclick="app.setFont(2)" class="active" style="font-size: 14px" title="Teks normal">A</span>
+                            <span onclick="app.setFont(3)" style="font-size: 17px" title="Teks besar">A</span>
+                        </div>
 
-                <!-- Daftar Soal -->
-                <button class="btn-list-icon" onclick="toggleSidebar()">
-                    <i class="fa-solid fa-table-cells"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- LAYOUT WRAPPER & PANEL -->
-        <div class="ujian-wrapper">
-            <div id="panel-stimulus" class="panel panel-kiri"></div>
-            <div id="panel-soal" class="panel panel-kanan"></div>
-
-            <div id="sidebar-list" class="sidebar">
-                <div class="sidebar-head">
-                    <span>Daftar Soal</span>
-                    <button onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="sidebar-body" id="grid-container"></div>
-            </div>
-        </div>
-
-        <!-- FOOTER NAVIGASI -->
-        <footer class="ujian-footer">
-            <div class="footer-side">
-                <button class="btn-nav desktop-nav prev" onclick="app.prevSoal()">
-                    <i class="fa-solid fa-chevron-left"></i> <span>Soal Sebelumnya</span>
-                </button>
-                <button class="btn-mobile-icon prev" onclick="app.prevSoal()">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-            </div>
-
-            <div class="footer-center">
-                <div class="ragu-checkbox">
-                    <input type="checkbox" id="check-ragu" onchange="app.setRagu()">
-                    <label for="check-ragu">Ragu-ragu</label>
-                </div>
-            </div>
-
-            <div class="footer-side" style="justify-content: flex-end;">
-                <button class="btn-nav desktop-nav next" id="btn-next-desktop" onclick="app.nextSoal()">
-                    <span>Selanjutnya</span> <i class="fa-solid fa-chevron-right"></i>
-                </button>
-                <button class="btn-mobile-icon next" id="btn-next-mobile" onclick="app.nextSoal()">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
-            </div>
-        </footer>
-    </section>
-
-    <section id="view-hasil" class="hidden-view"
-        style="overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; height: 100vh; display: flex; flex-direction: column;">
-        <div class="login-bg-wave" style="position: fixed; z-index: 1;"></div>
-        <div class="login-container"
-            style="max-width: 650px; width: 100%; padding: 40px 20px; text-align: center; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; z-index: 10; margin: auto;">
-            <i class="fa-solid fa-trophy" style="font-size: 4rem; color: #f59e0b; margin-bottom: 15px;"></i>
-            <h2 style="font-family: 'Nunito', sans-serif; color: #0f172a; margin-bottom: 5px;">Ujian Selesai! 🎉</h2>
-            <p style="color: #64748b; margin-bottom: 20px;">Kerja bagus, <strong id="hasil-nama">Siswa</strong>.
-                Jawabanmu telah diamankan di server.</p>
-
-            <div
-                style="margin: 25px 0; padding: 30px 20px; background: #f8fafc; border-radius: 12px; border: 2px dashed #cbd5e1;">
-                <h3 style="color: #64748b; margin-bottom: 10px; font-size: 1rem;">Skor Akhir Kamu</h3>
-                <div id="hasil-skor-wrapper">
-                    <div id="hasil-skor" style="font-size: 5rem; font-weight: 900; color: #2563eb; line-height: 1;">0
+                        <!-- Daftar Soal -->
+                        <button class="btn-list-icon" onclick="toggleSidebar()" title="Buka daftar soal">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span class="btn-list-label">Daftar soal</span>
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <div
-                style="display: flex; justify-content: space-around; margin-bottom: 25px; background: #eff6ff; padding: 20px; border-radius: 12px; border: 1px solid #bfdbfe; flex-wrap: nowrap; gap: 10px; align-items: center;">
-                <div style="flex: 1; text-align: center;">
-                    <div id="label-peringkat" style="font-size: 0.85rem; color: #2563eb; font-weight: 600;">Peringkat
-                        Sementara</div>
-                    <div id="hasil-rank" style="font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-top: 5px;">
-                        <i class="fa-solid fa-spinner fa-spin"></i></div>
+                <!-- LAYOUT WRAPPER & PANEL -->
+                <div class="ujian-wrapper">
+                    <div id="panel-stimulus" class="panel panel-kiri"></div>
+                    <div id="panel-soal" class="panel panel-kanan"></div>
                 </div>
-                <div style="width: 1px; background: #bfdbfe; height: 60px;"></div>
-                <div style="flex: 1; text-align: center;">
-                    <div style="font-size: 0.85rem; color: #2563eb; font-weight: 600;">Durasi Pengerjaan</div>
-                    <div id="hasil-durasi"
-                        style="font-size: 1.3rem; font-weight: 800; color: #0f172a; margin-top: 10px;">-</div>
-                </div>
+
+                <!-- FOOTER NAVIGASI -->
+                <footer class="ujian-footer">
+                    <div class="footer-side">
+                        <button class="btn-nav desktop-nav prev" onclick="app.prevSoal()">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span>Sebelumnya</span>
+                        </button>
+                        <button class="btn-mobile-icon prev" onclick="app.prevSoal()" aria-label="Soal sebelumnya">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="footer-center">
+                        <label class="ragu-checkbox" for="check-ragu">
+                            <input type="checkbox" id="check-ragu" onchange="app.setRagu()">
+                            <span>Ragu-ragu</span>
+                        </label>
+                    </div>
+
+                    <div class="footer-side footer-side-end">
+                        <button class="btn-nav desktop-nav next" id="btn-next-desktop" onclick="app.nextSoal()">
+                            <span>Selanjutnya</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="btn-mobile-icon next" id="btn-next-mobile" onclick="app.nextSoal()" aria-label="Soal selanjutnya">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </footer>
             </div>
-
-            <div id="box-notif-hasil" class="alert-info"
-                style="background: #fff3cd; color: #856404; border-color: #ffeeba; text-align: left; font-size: 0.9rem; line-height: 1.5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                <i class="fa-solid fa-circle-info"></i> <strong>Pemberitahuan:</strong><br>
-                Sistem menerapkan kebijakan hak akses (Role). Beberapa fitur mungkin dibatasi sesuai dengan paket
-                pendaftaran Anda.
-            </div>
-
-            <div id="area-rincian" style="display: none; margin-bottom: 15px;">
-            </div>
-
-            <button id="btn-pembahasan" class="btn-login"
-                style="background: #94a3b8; cursor: not-allowed; margin-top: 5px; box-shadow: none; width: 100%; padding: 14px; border: none; border-radius: 8px; color: white; font-weight: bold;"
-                disabled>
-                <i class="fa-solid fa-lock"></i> Download Pembahasan (Terkunci)
-            </button>
-
-            <div id="area-sertifikat" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
-                <button id="btn-sertifikat-peserta" class="btn-login"
-                    style="background: linear-gradient(135deg, #004F4F, #008282); color: white; margin-top: 0; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 130, 130, 0.25);">
-                    <i class="fa-solid fa-certificate"></i> Unduh Sertifikat Peserta
-                </button>
-                <button id="btn-sertifikat-juara" class="btn-login"
-                    style="display: none; background: linear-gradient(135deg, #9E7332, #C69749); color: white; margin-top: 0; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(198, 151, 73, 0.35);">
-                    <i class="fa-solid fa-award"></i> Unduh Sertifikat Peraih Peringkat
-                </button>
-            </div>
-
-            <button class="btn-login"
-                style="margin-top: 25px; background: white; color: #0f172a; border: 2px solid #e2e8f0; box-shadow: none; width: 100%; padding: 14px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;"
-                onclick="location.reload()">
-                Kembali ke Beranda Utama <i class="fa-solid fa-house"></i>
-            </button>
         </div>
+
+        <!-- SIDEBAR DAFTAR SOAL -->
+        <aside id="sidebar-list" class="sidebar" aria-label="Daftar nomor soal">
+            <div class="sidebar-head">
+                <span>Daftar soal</span>
+                <button onclick="toggleSidebar()" aria-label="Tutup daftar soal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="sidebar-legend">
+                <span class="legend-item"><i class="dot dot-answered"></i> Terjawab</span>
+                <span class="legend-item"><i class="dot dot-ragu"></i> Ragu</span>
+                <span class="legend-item"><i class="dot dot-empty"></i> Belum</span>
+            </div>
+            <div class="sidebar-body" id="grid-container"></div>
+        </aside>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- VIEW 4: HASIL UJIAN                   -->
+    <!-- ===================================== -->
+    <section id="view-hasil" class="hidden-view">
+        <div class="hasil-bg-band" aria-hidden="true"></div>
+        <div class="hasil-card">
+            <div class="hasil-badge-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 class="hasil-title">Ujian selesai</h2>
+            <p class="hasil-subtitle">
+                Kerja bagus, <strong id="hasil-nama">Siswa</strong>. Semua jawabanmu sudah tersimpan.
+            </p>
+
+            <div class="hasil-score-box">
+                <span class="hasil-score-label">Skor akhir</span>
+                <div id="hasil-skor-wrapper">
+                    <div id="hasil-skor" class="tabular">0</div>
+                </div>
+            </div>
+
+            <div class="hasil-meta-grid">
+                <div class="hasil-meta-item">
+                    <div id="label-peringkat" class="hasil-meta-label">Peringkat sementara</div>
+                    <div id="hasil-rank" class="hasil-meta-value tabular">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                    </div>
+                </div>
+                <div class="hasil-meta-divider"></div>
+                <div class="hasil-meta-item">
+                    <div class="hasil-meta-label">Durasi pengerjaan</div>
+                    <div id="hasil-durasi" class="hasil-meta-value tabular">-</div>
+                </div>
+            </div>
+
+            <div id="box-notif-hasil" class="hasil-notice">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>Catatan hasil</strong>
+                    <p>Skor, analisis, dan pembahasan ditampilkan sesuai paket ujian yang kamu ikuti.</p>
+                </div>
+            </div>
+
+            <div class="hasil-actions">
+                <button id="btn-sertifikat-peserta" class="btn-hasil-primary"><i class="fa-solid fa-certificate"></i>Unduh Sertifikat Peserta</button>
+                <button id="btn-sertifikat-juara" class="btn-hasil-gold" style="display: none;"><i class="fa-solid fa-award"></i>Unduh Sertifikat Peringkat</button>
+                <div id="area-rincian" style="display: none;"></div>
+                <button id="btn-pembahasan" class="btn-hasil-locked" style="display: none;" disabled><i class="fa-solid fa-lock"></i>Pembahasan Terkunci</button>
+
+                <div class="hasil-divider"></div>
+
+                <button class="btn-hasil-ghost" onclick="location.href=location.pathname"><i class="fa-solid fa-house"></i>Kembali ke Halaman Utama</button>
+            </div>        </div>
     </section>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -356,27 +405,26 @@
             }
             const dbLocal = firebase.database();
 
-            console.log("⏳ Menarik metadata paket soal dari Firebase (Node: paket_ujian)...");
+            console.log("Menarik metadata paket soal dari Firebase (Node: paket_ujian)...");
 
             dbLocal.ref('paket_ujian').orderByChild('status').equalTo('aktif').once('value')
                 .then((snap) => {
                     if (snap.exists()) {
                         snap.forEach(child => {
                             let data = child.val();
-                            data.id = child.key; // Simpan ID
+                            data.id = child.key;
                             PAKET_SOAL.push(data);
                         });
-                        console.log(`✅ Berhasil memuat ${PAKET_SOAL.length} metadata paket soal dari Firebase.`);
+                        console.log(`Berhasil memuat ${PAKET_SOAL.length} metadata paket soal dari Firebase.`);
                     } else {
-                        console.warn("⚠️ Peringatan: Tidak ada paket soal yang berstatus AKTIF di Firebase.");
+                        console.warn("Peringatan: Tidak ada paket soal yang berstatus AKTIF di Firebase.");
                     }
                 })
                 .catch((error) => {
-                    console.error("❌ Terjadi kesalahan saat memuat soal dari Firebase:", error);
+                    console.error("Terjadi kesalahan saat memuat soal dari Firebase:", error);
                     Swal.fire({ icon: 'error', title: 'Gagal Memuat Soal', text: 'Silakan periksa koneksi internet Anda atau hubungi Admin.' });
                 })
                 .finally(() => {
-                    console.log("🚀 Semua data paket siap! Menjalankan system.js...");
                     const sys = document.createElement('script');
                     sys.src = "system.js?v=" + new Date().getTime();
                     document.body.appendChild(sys);
@@ -384,6 +432,7 @@
         })();
     </script>
     <script src="sertifikat.js"></script>
+    <script src="demo.js?v=1"></script>
 </body>
 
 </html>

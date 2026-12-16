@@ -1307,7 +1307,15 @@ const app = {
         this.updateGrid();
         this.saveRealtime();
     },
-    selectAnswer: function (val) { this.answers[this.currentIndex] = val; this.renderSoal(this.currentIndex); this.saveRealtime(); },
+    selectAnswer: function (val) {
+        if (this.answers[this.currentIndex] === val) {
+            delete this.answers[this.currentIndex];
+        } else {
+            this.answers[this.currentIndex] = val;
+        }
+        this.renderSoal(this.currentIndex);
+        this.saveRealtime();
+    },
     toggleCheck: function (val) {
         let arr = this.answers[this.currentIndex] || [];
         if (!Array.isArray(arr)) arr = [];
@@ -1644,9 +1652,23 @@ const app = {
         rootUpdates['sessions/' + this.sessionId + '/detail'] = result.detail;
         rootUpdates['sessions/' + this.sessionId + '/cheatCount'] = cheatCount;
         
+        let benarSulit = 0, benarSedang = 0, benarMudah = 0;
+        if (Array.isArray(this.currentPaket.soal) && Array.isArray(result.detail)) {
+            this.currentPaket.soal.forEach((s, idx) => {
+                if (result.detail[idx] === 'BENAR') {
+                    const lvl = (s.tingkat_kesulitan || s.kategori || '').toLowerCase();
+                    if (lvl.includes('sulit')) benarSulit++;
+                    else if (lvl.includes('sedang')) benarSedang++;
+                    else benarMudah++;
+                }
+            });
+        }
         rootUpdates['leaderboard/' + this.currentPaket.id + '/' + this.sessionId] = {
             skor: result.skor,
-            durasiMs: durasiDetikVal * 1000
+            durasiMs: durasiDetikVal * 1000,
+            benarSulit: benarSulit,
+            benarSedang: benarSedang,
+            benarMudah: benarMudah
         };
 
         db.ref().update(rootUpdates).then(() => {
@@ -1788,28 +1810,28 @@ const app = {
             btnBahas.style.display = 'block'; // Munculkan tombolnya
             if (this.currentPaket.url_pembahasan) {
                 btnBahas.disabled = false;
-                btnBahas.style.background = '#10b981';
-                btnBahas.style.cursor = 'pointer';
-                btnBahas.innerHTML = '<i class="fa-solid fa-download"></i> Download File Pembahasan';
+                btnBahas.className = 'btn-hasil-secondary';
+                btnBahas.style.cursor = '';
+                btnBahas.innerHTML = '<i class="fa-solid fa-download"></i>Unduh Pembahasan';
                 btnBahas.onclick = () => { window.open(this.currentPaket.url_pembahasan, '_blank'); };
             } else {
                 btnBahas.disabled = true;
-                btnBahas.style.background = '#94a3b8';
-                btnBahas.innerHTML = '<i class="fa-solid fa-file-excel"></i> Pembahasan Belum Diunggah Admin';
+                btnBahas.className = 'btn-hasil-locked';
+                btnBahas.innerHTML = '<i class="fa-regular fa-clock"></i>Pembahasan Belum Tersedia';
             }
         }
 
         // LOGIKA BARU: Tampilkan langsung setelah ujian selesai jika Role mengizinkan
         if (priv.lihat_kunci || priv.lihat_skor || this.userData.isAdmin) {
             areaRincian.style.display = 'block';
-            areaRincian.innerHTML = `<button class="btn-login" style="background:#2563eb; color:white; width:100%; border:none; padding:14px; border-radius:8px; font-weight:bold; cursor:pointer; box-shadow: 0 4px 6px rgba(37,99,235,0.2);" onclick="app.bukaPopUpAnalisis()"> <i class="fa-solid fa-table-list"></i> Lihat Analisis Benar/Salah </button>`;
+            areaRincian.innerHTML = `<button type="button" class="btn-hasil-secondary" onclick="app.bukaPopUpAnalisis()"><i class="fa-solid fa-table-list"></i>Lihat Analisis Jawaban</button>`;
             this.dataAnalisisDetail = detailJawaban;
         }
 
         if (boxNotif) {
-            boxNotif.className = 'alert-info success';
-            boxNotif.style.background = '#dcfce7'; boxNotif.style.color = '#166534'; boxNotif.style.borderColor = '#bbf7d0';
-            boxNotif.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Sesi Ujian Selesai:</strong><br>Sistem menerapkan kebijakan hak akses (Role) Anda untuk melihat hasil dan pembahasan.';
+            boxNotif.className = 'hasil-notice is-success';
+            boxNotif.removeAttribute('style');
+            boxNotif.innerHTML = '<i class="fa-solid fa-circle-check"></i><div><strong>Jawaban sudah terkumpul</strong><p>Skor, analisis, dan pembahasan ditampilkan sesuai paket ujian yang kamu ikuti.</p></div>';
         }
 
         // TOMBOL SERTIFIKAT PESERTA (selalu tersedia setelah selesai)
@@ -1836,24 +1858,48 @@ const app = {
             try {
                 const snap = await db.ref('leaderboard/' + this.currentPaket.id).once('value');
                 let allSessions = [];
+                const rankingMode = this.currentPaket.sistem_ranking || (/\bosn\b/i.test(this.currentPaket.judul || '') ? 'osn' : 'standar');
                 if (snap.exists()) {
                     snap.forEach(child => {
                         let d = child.val();
-                        allSessions.push({ skor: parseFloat(d.skor || 0), durasi: parseFloat(d.durasiMs || 99999999), id: child.key });
+                        allSessions.push({
+                            skor: parseFloat(d.skor || 0),
+                            durasi: parseFloat(d.durasiMs || 99999999),
+                            benarSulit: parseInt(d.benarSulit || 0, 10),
+                            benarSedang: parseInt(d.benarSedang || 0, 10),
+                            benarMudah: parseInt(d.benarMudah || 0, 10),
+                            id: child.key
+                        });
                     });
                 }
                 allSessions.sort((a, b) => {
                     if (b.skor !== a.skor) return b.skor - a.skor;
+                    if (rankingMode === 'osn') {
+                        if (b.benarSulit !== a.benarSulit) return b.benarSulit - a.benarSulit;
+                        if (b.benarSedang !== a.benarSedang) return b.benarSedang - a.benarSedang;
+                        if (b.benarMudah !== a.benarMudah) return b.benarMudah - a.benarMudah;
+                        return a.durasi - b.durasi;
+                    }
+                    if (rankingMode === 'skor_sama') return 0;
                     return a.durasi - b.durasi;
                 });
-                let myRank = allSessions.findIndex(x => x.id === this.sessionId) + 1;
+                let myIdx = allSessions.findIndex(x => x.id === this.sessionId);
+                let myRank = 0;
+                if (myIdx >= 0) {
+                    if (rankingMode === 'skor_sama') {
+                        const mySkor = allSessions[myIdx].skor;
+                        myRank = allSessions.findIndex(x => x.skor === mySkor) + 1;
+                    } else {
+                        myRank = myIdx + 1;
+                    }
+                }
                 document.getElementById('hasil-rank').innerText = myRank ? `#${myRank} dari ${allSessions.length}` : '-';
 
                 const waktuTutupMs = this.currentPaket.waktu_tutup ? new Date(this.currentPaket.waktu_tutup).getTime() : 0;
                 const isWaktuTutupLewat = waktuTutupMs > 0 && Date.now() > waktuTutupMs;
                 if (btnSertJuara && !isTundaSkor && isWaktuTutupLewat && myRank >= 1 && myRank <= 5) {
                     btnSertJuara.style.display = 'block';
-                    btnSertJuara.innerHTML = `<i class="fa-solid fa-award"></i> Unduh Sertifikat Peraih Peringkat ${myRank}`;
+                    btnSertJuara.innerHTML = `<i class="fa-solid fa-award"></i>Unduh Sertifikat Peringkat ${myRank}`;
                     btnSertJuara.onclick = () => {
                         if (typeof window.bukaSertifikatCBT === 'function') {
                             window.bukaSertifikatCBT({
@@ -2087,6 +2133,7 @@ document.addEventListener("visibilitychange", function () {
     const viewUjian = document.getElementById('view-ujian');
     const isLagiUjian = viewUjian && viewUjian.classList.contains('active-view');
     if (document.visibilityState === 'hidden' && isLagiUjian) {
+        if (typeof app !== 'undefined' && app.demoMode) return; // Mode latihan: tidak ada pelanggaran
         // Jika sedang memilih berkas (file picker), buka kamera HP, atau sedang proses upload lembar esai, abaikan pelanggaran
         if (typeof app !== 'undefined' && (app.isPickingFile || app.isUploadingFile)) {
             return;
@@ -2200,7 +2247,7 @@ document.addEventListener('paste', function (e) {
     window.addEventListener('beforeunload', function (e) {
         const viewUjian = document.getElementById('view-ujian');
         const isLagiUjian = viewUjian && viewUjian.classList.contains('active-view');
-        if (isLagiUjian) {
+        if (isLagiUjian && !(typeof app !== 'undefined' && app.demoMode)) {
             e.preventDefault();
             e.returnValue = ''; // Browser akan menampilkan konfirmasi "Tinggalkan situs?"
             return '';
