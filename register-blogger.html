@@ -446,8 +446,10 @@
     }
 
     .cbt-form-container .qris-img {
-        max-width: 100%;
-        height: auto;
+        width: 100%;
+        max-width: 240px !important;
+        height: auto !important;
+        display: inline-block;
         border-radius: 12px;
         border: 1.5px dashed var(--cbt-primary-border);
         padding: 6px;
@@ -456,7 +458,7 @@
 
     @media (min-width: 768px) {
         .cbt-form-container .qris-img {
-            max-width: 300px;
+            max-width: 220px !important;
         }
     }
 
@@ -1751,7 +1753,7 @@
         if (takeAllBanner) {
             takeAllBanner.classList.toggle('active', takeAllAktif);
             const btnTxt = document.getElementById('cb-take-all-btn-text');
-            if (btnTxt) btnTxt.textContent = takeAllAktif ? 'Terpilih ✓' : 'Pilih Semua';
+            if (btnTxt) btnTxt.innerHTML = takeAllAktif ? '<i class="fa-solid fa-check" style="margin-right: 4px;"></i>Terpilih' : 'Pilih Semua';
         }
 
         if (boxQris) boxQris.style.display = 'block';
@@ -1768,7 +1770,7 @@
                 if (takeAllAktif) {
                     const hemat = totalNormal - total;
                     rincianEl.textContent = hemat > 0
-                        ? `Promo Take All aktif! (${selected.length} mapel • Hemat ${formatRupiah(hemat)})`
+                        ? `Promo Take All aktif! (${selected.length} mapel - Hemat ${formatRupiah(hemat)})`
                         : `Harga khusus Take All aktif (${selected.length} mapel)`;
                 } else {
                     rincianEl.textContent = selected.length > 0
