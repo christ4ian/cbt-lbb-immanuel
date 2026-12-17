@@ -1347,7 +1347,7 @@ input[readonly] {
     width: 24px;
     background-color: var(--bg-surface);
     border: 1.5px solid var(--border-strong);
-    border-radius: 50%;
+    border-radius: 6px;
     position: relative;
     transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
@@ -1366,13 +1366,13 @@ input[readonly] {
     content: "";
     position: absolute;
     display: none;
-    top: 50%;
+    top: 46%;
     left: 50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ffffff;
-    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 11px;
+    border: solid #ffffff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .custom-radio-container input:checked ~ .radio-style::after {
