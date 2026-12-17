@@ -160,7 +160,7 @@
     }
 
     .cbt-event-picker-header h2 {
-        margin: 0 0 8px 0;
+        margin: 0 0 8px 0 !important;
         font-size: 1.5rem;
         font-weight: 800;
         color: var(--cbt-text-primary);
@@ -1293,7 +1293,7 @@
             return `
                 <button type="button" class="cbt-event-picker-card" onclick="pilihEventAktif('${item.key}')">
                     <div class="cbt-event-picker-body">
-                        <h3 class="cbt-event-picker-title">${ev.nama_event}</h3>
+                        <div class="cbt-event-picker-title">${ev.nama_event}</div>
                         <div class="cbt-event-picker-meta">
                             <span><i class="fa-solid fa-book-open"></i> ${jmlMapel} Paket/Mapel</span>
                             <span><i class="fa-solid fa-ticket"></i> ${opsiJalur}</span>
