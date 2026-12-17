@@ -2157,9 +2157,9 @@ else { document.addEventListener('DOMContentLoaded', () => app.init()); }
         targetImg.src = '';
     }
 
-    // Delegated click: zoom semua gambar di soal, stimulus, opsi, dan pembahasan
+    // Delegated click: zoom gambar di soal, stimulus, dan pembahasan (tidak termasuk gambar di pilihan jawaban)
     document.addEventListener('click', (e) => {
-        const img = e.target.closest('.soal-text img, #panel-stimulus img, .opsi-item img, .pembahasan-box img');
+        const img = e.target.closest('.soal-text img, #panel-stimulus img, .pembahasan-box img');
         if (!img) return;
         e.preventDefault();
         e.stopPropagation();

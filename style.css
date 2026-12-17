@@ -783,7 +783,7 @@ input[readonly] {
 
 .exam-sheet {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1120px;
     height: 100%;
     background: var(--bg-surface);
     border-radius: var(--radius-xl);
@@ -792,6 +792,11 @@ input[readonly] {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    transition: max-width 0.2s ease;
+}
+
+.exam-sheet:has(.panel-kiri.active) {
+    max-width: 1380px;
 }
 
 /* Toolbar inside Floating Sheet */
@@ -949,7 +954,8 @@ input[readonly] {
 }
 
 .panel-kiri {
-    flex: 4.5;
+    flex: 5;
+    min-width: 0;
     border-right: 1px solid var(--border-hairline);
     background: var(--bg-subtle);
     display: none;
@@ -1023,9 +1029,20 @@ input[readonly] {
 }
 
 .soal-text img,
-#panel-stimulus img,
-.opsi-item img {
+#panel-stimulus img {
     cursor: zoom-in;
+}
+
+.opsi-item img {
+    max-width: min(100%, 240px);
+    max-height: 160px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    display: block;
+    margin: 4px 0;
+    cursor: pointer;
 }
 
 .img-zoom-modal {
@@ -1131,13 +1148,23 @@ input[readonly] {
     flex-shrink: 0;
 }
 
-.soal-text img,
-#panel-stimulus img {
-    max-width: 480px !important;
+.soal-text img {
+    max-width: min(100%, 480px) !important;
     height: auto !important;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-hairline);
     margin: 16px auto !important;
+    display: block;
+}
+
+#panel-stimulus img {
+    max-width: 100% !important;
+    width: auto;
+    height: auto !important;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    margin: 14px auto !important;
     display: block;
 }
 
