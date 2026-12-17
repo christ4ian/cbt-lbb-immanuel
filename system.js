@@ -904,13 +904,13 @@ const app = {
                             <td>${row}</td>
                             <td class="text-center">
                                 <label class="custom-radio-container">
-                                    <input type="radio" name="bs-${i}" ${opt1} onchange="app.selectBS('${val}','L1')">
+                                    <input type="radio" name="bs-${i}" ${opt1} onclick="app.selectBS('${val}','L1', this)">
                                     <span class="radio-style"></span>
                                 </label>
                             </td>
                             <td class="text-center">
                                 <label class="custom-radio-container">
-                                    <input type="radio" name="bs-${i}" ${opt2} onchange="app.selectBS('${val}','L2')">
+                                    <input type="radio" name="bs-${i}" ${opt2} onclick="app.selectBS('${val}','L2', this)">
                                     <span class="radio-style"></span>
                                 </label>
                             </td>
@@ -1322,8 +1322,21 @@ const app = {
         if (arr.includes(val)) arr = arr.filter(x => x !== val); else arr.push(val);
         this.answers[this.currentIndex] = arr; this.renderSoal(this.currentIndex); this.saveRealtime();
     },
-    selectBS: function (r, v) {
-        let obj = this.answers[this.currentIndex] || {}; obj[r] = v; this.answers[this.currentIndex] = obj; this.updateGrid(); this.saveRealtime();
+    selectBS: function (r, v, el) {
+        let obj = this.answers[this.currentIndex] || {};
+        if (obj[r] === v) {
+            delete obj[r];
+            if (el) el.checked = false;
+        } else {
+            obj[r] = v;
+        }
+        if (Object.keys(obj).length === 0) {
+            delete this.answers[this.currentIndex];
+        } else {
+            this.answers[this.currentIndex] = obj;
+        }
+        this.updateGrid();
+        this.saveRealtime();
     },
     setRagu: function () { this.ragu[this.currentIndex] = document.getElementById('check-ragu').checked; this.updateGrid(); this.saveRealtime(); },
 

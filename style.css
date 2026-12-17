@@ -1013,7 +1013,8 @@ input[readonly] {
 }
 
 #panel-stimulus {
-    font-size: calc(1rem * var(--soal-scale));
+    font-size: calc(1.1875rem * var(--soal-scale));
+    line-height: 1.75;
 }
 
 .soal-text p {
@@ -2171,7 +2172,8 @@ mjx-container[display="true"] {
         max-width: 100%;
     }
 
-    .soal-text {
+    .soal-text,
+    #panel-stimulus {
         font-size: calc(0.96875rem * var(--soal-scale));
         line-height: 1.65;
     }
