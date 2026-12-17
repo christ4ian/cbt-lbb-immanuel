@@ -688,12 +688,17 @@ input[readonly] {
 
 .ujian-header-inner {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    transition: max-width 0.2s ease;
+}
+
+#view-ujian:has(.panel-kiri.active) .ujian-header-inner {
+    max-width: 1380px;
 }
 
 .header-left {
