@@ -153,6 +153,136 @@
         color: #FFFFFF;
     }
 
+    /* LAYAR PILIH EVENT BESAR (TANPA PARAMETER ?event=) */
+    .cbt-event-picker-header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .cbt-event-picker-header h2 {
+        margin: 0 0 8px 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--cbt-text-primary);
+    }
+
+    .cbt-event-picker-header p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--cbt-text-muted);
+    }
+
+    .cbt-event-picker-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .cbt-event-picker-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1.5px solid var(--cbt-border);
+        background: var(--cbt-bg);
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-align: left;
+        width: 100%;
+        box-sizing: border-box;
+        font-family: var(--cbt-font-body);
+    }
+
+    .cbt-event-picker-card:hover {
+        border-color: var(--cbt-primary);
+        background: var(--cbt-primary-soft);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.22);
+    }
+
+    .cbt-event-picker-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cbt-event-picker-title {
+        font-family: var(--cbt-font-display);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--cbt-text-primary);
+        margin: 0 0 8px 0;
+        line-height: 1.35;
+    }
+
+    .cbt-event-picker-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 13px;
+        color: var(--cbt-text-muted);
+    }
+
+    .cbt-event-picker-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .cbt-event-picker-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: var(--cbt-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 700;
+        font-family: var(--cbt-font-display);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.18s ease;
+    }
+
+    .cbt-event-picker-card:hover .cbt-event-picker-cta {
+        background: var(--cbt-primary-hover);
+    }
+
+    .cbt-btn-back-event {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        background: var(--cbt-bg-subtle);
+        border: 1px solid var(--cbt-border);
+        color: var(--cbt-text-body);
+        padding: 7px 13px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 16px;
+        transition: all 0.16s ease;
+    }
+
+    .cbt-btn-back-event:hover {
+        border-color: var(--cbt-primary-border);
+        color: var(--cbt-primary);
+        background: var(--cbt-primary-soft);
+    }
+
+    @media (max-width: 600px) {
+        .cbt-event-picker-card {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 16px;
+        }
+        .cbt-event-picker-cta {
+            justify-content: center;
+        }
+    }
+
     /* FIX UKURAN SWEETALERT DI BLOGGER */
     .swal2-popup {
         font-size: 15px !important;
@@ -705,7 +835,19 @@
             yang sedang buka.</p>
     </div>
 
+    <div id="layar-pilih-event" style="display: none;">
+        <div class="cbt-event-picker-header">
+            <span class="cbt-event-badge" style="margin-bottom: 10px;"><i class="fa-solid fa-layer-group"></i> Pendaftaran Dibuka</span>
+            <h2>Pilih Event Pendaftaran</h2>
+            <p>Klik salah satu event try out di bawah ini untuk mulai mengisi formulir pendaftaran.</p>
+        </div>
+        <div id="event-picker-grid" class="cbt-event-picker-grid"></div>
+    </div>
+
     <div id="layar-form" style="display: none;">
+        <button type="button" id="btn-kembali-pilih-event" class="cbt-btn-back-event" onclick="kembaliKePilihEvent()">
+            <i class="fa-solid fa-arrow-left"></i> Ganti Event Lain
+        </button>
         <div class="cbt-event-switcher" id="event-switcher">
             <span class="cbt-event-switcher-label"><i class="fa-solid fa-layer-group" style="margin-right: 6px;"></i>Pilih Event Pendaftaran yang Sedang Dibuka:</span>
             <div class="cbt-event-pills" id="event-switcher-pills"></div>
@@ -1111,10 +1253,9 @@
             }
         }
 
-        if (allActiveEvents.length > 0) {
-            if (allActiveEvents.length > 1) {
-                renderEventSwitcher();
-            }
+        if (allActiveEvents.length > 1) {
+            tampilkanLayarPilihEvent();
+        } else if (allActiveEvents.length === 1) {
             pilihEventAktif(allActiveEvents[0].key);
         } else {
             let lastClosed = null;
@@ -1135,6 +1276,41 @@
         }
     });
 
+    function tampilkanLayarPilihEvent() {
+        const layarPilih = document.getElementById('layar-pilih-event');
+        const grid = document.getElementById('event-picker-grid');
+        if (!layarPilih || !grid) return;
+
+        document.getElementById('layar-form').style.display = 'none';
+        document.getElementById('layar-sukses').style.display = 'none';
+        layarPilih.style.display = 'block';
+
+        grid.innerHTML = allActiveEvents.map(item => {
+            const ev = item.data;
+            const jmlMapel = Array.isArray(ev.paket_ujian) ? ev.paket_ujian.length : 0;
+            const opsiJalur = ev.opsi_jalur === 'gratis' ? 'Gratis' : (ev.opsi_jalur === 'berbayar' ? 'Berbayar' : 'Gratis & Berbayar');
+            const tglTutup = ev.tanggal_tutup ? new Date(ev.tanggal_tutup).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+            return `
+                <button type="button" class="cbt-event-picker-card" onclick="pilihEventAktif('${item.key}')">
+                    <div class="cbt-event-picker-body">
+                        <h3 class="cbt-event-picker-title">${ev.nama_event}</h3>
+                        <div class="cbt-event-picker-meta">
+                            <span><i class="fa-solid fa-book-open"></i> ${jmlMapel} Paket/Mapel</span>
+                            <span><i class="fa-solid fa-ticket"></i> ${opsiJalur}</span>
+                            <span><i class="fa-regular fa-clock"></i> Tutup: ${tglTutup}</span>
+                        </div>
+                    </div>
+                    <span class="cbt-event-picker-cta">Daftar <i class="fa-solid fa-arrow-right"></i></span>
+                </button>
+            `;
+        }).join('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function kembaliKePilihEvent() {
+        tampilkanLayarPilihEvent();
+    }
+
     function renderEventSwitcher() {
         const sw = document.getElementById('event-switcher');
         const pills = document.getElementById('event-switcher-pills');
@@ -1152,6 +1328,10 @@
         if (!found) return;
         activeEventId = found.key;
         activeEventData = found.data;
+        const layarPilih = document.getElementById('layar-pilih-event');
+        if (layarPilih) layarPilih.style.display = 'none';
+        const btnBack = document.getElementById('btn-kembali-pilih-event');
+        if (btnBack) btnBack.style.display = (allActiveEvents.length > 1) ? 'inline-flex' : 'none';
         document.querySelectorAll('.cbt-event-pill').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.evKey === key);
         });
@@ -1161,6 +1341,7 @@
         document.getElementById('btn-berbayar').classList.remove('active');
         jalurDipilih = '';
         initFormEvent();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function tampilkanTutup(pesan) {
