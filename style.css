@@ -31,8 +31,9 @@
     --gold-700: #926728;
     --gold-800: #78531e;
 
-    /* Typography (Lexend â€” aksesibilitas & keterbacaan tinggi) */
+    /* Typography (Lexend — aksesibilitas & keterbacaan tinggi) */
     --base-size: 16px;
+    --soal-scale: 1;
     --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
@@ -64,7 +65,9 @@
 }
 
 html {
-    font-size: var(--base-size);
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     height: 100%;
 }
 
@@ -1001,7 +1004,7 @@ input[readonly] {
 /* 6. KONTEN SOAL & OPSI JAWABAN             */
 /* ========================================= */
 .soal-text {
-    font-size: 1.1875rem;
+    font-size: calc(1.1875rem * var(--soal-scale));
     line-height: 1.75;
     margin-bottom: 24px;
     color: var(--text-primary);
@@ -1009,9 +1012,122 @@ input[readonly] {
     word-wrap: break-word;
 }
 
+#panel-stimulus {
+    font-size: calc(1rem * var(--soal-scale));
+}
+
 .soal-text p {
     margin-top: 0;
     margin-bottom: 12px;
+}
+
+.soal-text img,
+#panel-stimulus img,
+.opsi-item img {
+    cursor: zoom-in;
+}
+
+.img-zoom-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(15, 23, 42, 0.94);
+    display: none;
+    flex-direction: column;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.img-zoom-modal.open {
+    display: flex;
+}
+
+.img-zoom-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.img-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.img-zoom-btn {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.img-zoom-btn:hover,
+.img-zoom-btn:active {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.img-zoom-pct {
+    min-width: 64px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+}
+
+.img-zoom-close {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.img-zoom-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+}
+
+.img-zoom-stage:active {
+    cursor: grabbing;
+}
+
+.img-zoom-stage img {
+    max-width: 92vw;
+    max-height: 78vh;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    transform-origin: center center;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.img-zoom-hint {
+    text-align: center;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(15, 23, 42, 0.72);
+    flex-shrink: 0;
 }
 
 .soal-text img,
@@ -1084,7 +1200,7 @@ input[readonly] {
 }
 
 .opsi-item .text {
-    font-size: 1.0625rem;
+    font-size: calc(1.0625rem * var(--soal-scale));
     line-height: 1.65;
     color: var(--text-primary);
     flex: 1;
@@ -2056,12 +2172,12 @@ mjx-container[display="true"] {
     }
 
     .soal-text {
-        font-size: 0.96875rem;
+        font-size: calc(0.96875rem * var(--soal-scale));
         line-height: 1.65;
     }
 
     .opsi-item .text {
-        font-size: 0.9375rem;
+        font-size: calc(0.9375rem * var(--soal-scale));
         line-height: 1.55;
     }
 

@@ -2073,8 +2073,8 @@ const app = {
         if (target) { target.classList.remove('hidden-view'); target.classList.add('active-view'); }
     },
     setFont: function (size) {
-        const s = ['14px', '16px', '20px'];
-        document.documentElement.style.setProperty('--base-size', s[size - 1]);
+        const scales = [0.88, 1, 1.25];
+        document.documentElement.style.setProperty('--soal-scale', scales[size - 1] || 1);
         document.querySelectorAll('.font-resizer span').forEach((el, i) => { i === size - 1 ? el.classList.add('active') : el.classList.remove('active'); });
     },
     logout: function () { this.confirmSubmit(); }
@@ -2093,6 +2093,160 @@ function toggleSidebar() {
 
 if (document.readyState === 'complete' || document.readyState === 'interactive') { setTimeout(() => app.init(), 1); }
 else { document.addEventListener('DOMContentLoaded', () => app.init()); }
+
+// =======================================================================
+// IMAGE ZOOM LIGHTBOX (Mobile Pinch-to-Zoom + Pan + Double-Tap + Desktop)
+// =======================================================================
+(function initImageZoomLightbox() {
+    const modal = document.getElementById('img-zoom-modal');
+    const stage = document.getElementById('img-zoom-stage');
+    const targetImg = document.getElementById('img-zoom-target');
+    const btnIn = document.getElementById('img-zoom-in');
+    const btnOut = document.getElementById('img-zoom-out');
+    const btnReset = document.getElementById('img-zoom-reset');
+    const btnClose = document.getElementById('img-zoom-close');
+    if (!modal || !stage || !targetImg) return;
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+
+    function clampPan() {
+        if (scale <= 1) { tx = 0; ty = 0; return; }
+        const rect = stage.getBoundingClientRect();
+        const maxX = (rect.width * (scale - 1)) / 2 + 120;
+        const maxY = (rect.height * (scale - 1)) / 2 + 120;
+        tx = Math.max(-maxX, Math.min(maxX, tx));
+        ty = Math.max(-maxY, Math.min(maxY, ty));
+    }
+
+    function applyTransform() {
+        clampPan();
+        targetImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+        if (btnReset) btnReset.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function openZoom(src, alt) {
+        if (!src) return;
+        targetImg.src = src;
+        targetImg.alt = alt || 'Perbesar gambar';
+        scale = 1; tx = 0; ty = 0;
+        applyTransform();
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeZoom() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        targetImg.src = '';
+    }
+
+    // Delegated click: zoom semua gambar di soal, stimulus, opsi, dan pembahasan
+    document.addEventListener('click', (e) => {
+        const img = e.target.closest('.soal-text img, #panel-stimulus img, .opsi-item img, .pembahasan-box img');
+        if (!img) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openZoom(img.currentSrc || img.src, img.alt);
+    });
+
+    btnIn && btnIn.addEventListener('click', () => { scale = Math.min(MAX_SCALE, +(scale + 0.5).toFixed(2)); applyTransform(); });
+    btnOut && btnOut.addEventListener('click', () => { scale = Math.max(MIN_SCALE, +(scale - 0.5).toFixed(2)); applyTransform(); });
+    btnReset && btnReset.addEventListener('click', () => { scale = 1; tx = 0; ty = 0; applyTransform(); });
+    btnClose && btnClose.addEventListener('click', closeZoom);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeZoom();
+    });
+
+    // Desktop: wheel zoom + drag pan
+    stage.addEventListener('wheel', (e) => {
+        if (!modal.classList.contains('open')) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(scale + delta).toFixed(2)));
+        applyTransform();
+    }, { passive: false });
+
+    let isMouseDown = false, startX = 0, startY = 0, startTx = 0, startTy = 0, moved = false;
+    stage.addEventListener('mousedown', (e) => {
+        if (scale <= 1) return;
+        isMouseDown = true; moved = false;
+        startX = e.clientX; startY = e.clientY;
+        startTx = tx; startTy = ty;
+    });
+    window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        tx = startTx + dx;
+        ty = startTy + dy;
+        applyTransform();
+    });
+    window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+    // Klik backdrop saat tidak sedang drag & scale == 1 -> tutup
+    stage.addEventListener('click', (e) => {
+        if (e.target === stage && !moved && scale === 1) closeZoom();
+    });
+
+    // Mobile: pinch-to-zoom + 1-finger pan + double-tap
+    let pinchStartDist = 0, pinchStartScale = 1;
+    let touchPanning = false, tStartX = 0, tStartY = 0, tStartTx = 0, tStartTy = 0;
+    let lastTapTime = 0;
+
+    function getTouchDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+            touchPanning = false;
+            pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+            pinchStartScale = scale;
+        } else if (e.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTapTime < 280) {
+                scale = scale > 1 ? 1 : 2.2;
+                tx = 0; ty = 0;
+                applyTransform();
+                lastTapTime = 0;
+                return;
+            }
+            lastTapTime = now;
+            if (scale > 1) {
+                touchPanning = true;
+                tStartX = e.touches[0].clientX;
+                tStartY = e.touches[0].clientY;
+                tStartTx = tx;
+                tStartTy = ty;
+            }
+        }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dist = getTouchDist(e.touches[0], e.touches[1]);
+            scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, +(pinchStartScale * (dist / pinchStartDist)).toFixed(2)));
+            applyTransform();
+        } else if (e.touches.length === 1 && touchPanning && scale > 1) {
+            e.preventDefault();
+            tx = tStartTx + (e.touches[0].clientX - tStartX);
+            ty = tStartTy + (e.touches[0].clientY - tStartY);
+            applyTransform();
+        }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinchStartDist = 0;
+        if (e.touches.length === 0) touchPanning = false;
+    });
+})();
 
 (function () {
     const Toast = Swal.mixin({

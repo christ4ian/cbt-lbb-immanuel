@@ -459,6 +459,165 @@
             max-width: 300px;
         }
     }
+
+    /* MODE CHECKBOX & BUNDLE + PAYMENT BOX */
+    .cbt-checkbox-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .cbt-checkbox-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 15px;
+        border: 1.5px solid var(--cbt-border);
+        border-radius: 12px;
+        background: var(--cbt-bg);
+        cursor: pointer;
+        transition: all 0.16s ease;
+        user-select: none;
+    }
+
+    .cbt-checkbox-item:hover {
+        border-color: var(--cbt-primary-border);
+        background: var(--cbt-bg-subtle);
+    }
+
+    .cbt-checkbox-item.checked {
+        border-color: var(--cbt-primary);
+        background: var(--cbt-primary-soft);
+    }
+
+    .cbt-checkbox-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .cbt-checkbox-left input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--cbt-primary);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .cbt-checkbox-name {
+        font-weight: 600;
+        color: var(--cbt-text-primary);
+        font-size: 14.5px;
+    }
+
+    .cbt-checkbox-price {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--cbt-primary);
+        white-space: nowrap;
+        background: #FFFFFF;
+        border: 1px solid var(--cbt-primary-border);
+        padding: 3px 10px;
+        border-radius: 9999px;
+    }
+
+    .cbt-bundle-card {
+        border: 1.5px solid var(--cbt-primary-border);
+        background: var(--cbt-primary-soft);
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .cbt-bundle-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .cbt-bundle-title {
+        font-family: var(--cbt-font-display);
+        font-weight: 700;
+        color: var(--cbt-primary-hover);
+        font-size: 14.5px;
+    }
+
+    .cbt-bundle-badge {
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--cbt-primary);
+        color: #FFFFFF;
+        padding: 3px 10px;
+        border-radius: 9999px;
+    }
+
+    .cbt-bundle-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .cbt-bundle-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--cbt-text-primary);
+        font-weight: 500;
+    }
+
+    .cbt-bundle-list li i {
+        color: #16A34A;
+        font-size: 14px;
+    }
+
+    .cbt-payment-box {
+        display: none;
+        margin: 20px 0;
+        padding: 18px;
+        border-radius: 14px;
+        border: 1.5px solid var(--cbt-primary-border);
+        background: var(--cbt-bg-subtle);
+    }
+
+    .cbt-payment-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px dashed var(--cbt-border);
+        flex-wrap: wrap;
+    }
+
+    .cbt-payment-label {
+        font-size: 13px;
+        color: var(--cbt-text-muted);
+        font-weight: 600;
+    }
+
+    .cbt-payment-rincian {
+        font-size: 13.5px;
+        color: var(--cbt-text-body);
+        margin-top: 2px;
+    }
+
+    .cbt-payment-total {
+        font-family: var(--cbt-font-display);
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--cbt-primary);
+        font-variant-numeric: tabular-nums;
+    }
 </style>
 
 <div class="cbt-form-container">
@@ -548,16 +707,40 @@
 
             <div id="dynamic-kolom-container"></div>
 
-            <div class="form-group">
-                <label>Mata Pelajaran <span style="color: red;">*</span></label>
-                <select id="reg-mapel" required="">
-                    <option value="">-- Pilih Mata Pelajaran --</option>
-                    <option value="osn-mtk-sd-mei-2026">SD Matematika</option>
-                    <option value="osn-ipa-sd-mei-2026">SD IPA</option>
-                    <option value="osn-mtk-smp-mei-2026">SMP Matematika</option>
-                    <option value="osn-ipa-smp-mei-2026">SMP IPA</option>
-                </select>
-                <span class="small-note">Apabila mendaftar lebih dari 1 mapel, isi formulir 2 kali.</span>
+            <div class="form-group" id="grup-pilih-mapel">
+                <label id="label-mapel">Mata Pelajaran <span style="color: red;">*</span></label>
+                <div id="wrap-mapel-single">
+                    <select id="reg-mapel" required="" onchange="updateRingkasanPembayaran()">
+                        <option value="">-- Pilih Mata Pelajaran --</option>
+                    </select>
+                    <span class="small-note">Apabila mendaftar lebih dari 1 mapel, isi formulir 2 kali.</span>
+                </div>
+                <div id="wrap-mapel-checkbox" style="display: none;">
+                    <div id="reg-mapel-checkbox-list" class="cbt-checkbox-list"></div>
+                    <span class="small-note" style="margin-top: 8px; display: block;">Centang satu atau lebih mata pelajaran yang ingin diikuti. Total biaya otomatis menyesuaikan.</span>
+                </div>
+                <div id="wrap-mapel-bundle" style="display: none;">
+                    <div id="reg-mapel-bundle-card" class="cbt-bundle-card"></div>
+                </div>
+            </div>
+
+            <div id="box-pembayaran-qris" class="cbt-payment-box">
+                <div class="cbt-payment-summary">
+                    <div>
+                        <div class="cbt-payment-label">TOTAL PEMBAYARAN QRIS</div>
+                        <div class="cbt-payment-rincian" id="payment-rincian">1 paket dipilih</div>
+                    </div>
+                    <div class="cbt-payment-total" id="payment-total-harga">Rp0</div>
+                </div>
+                <div style="text-align: center; margin: 12px 0;">
+                    <img src="https://cbt.lbbimmanuel.com/assets/QRIS.jpeg" alt="QRIS LBB Immanuel" class="qris-img">
+                </div>
+                <div style="text-align: center; font-size: 13px; color: var(--cbt-text-body); margin-top: 6px;">
+                    Scan QRIS di atas <strong>A.n LBB Immanuel</strong> sesuai nominal total di atas.
+                </div>
+                <div style="color: #d9534f; font-weight: 600; font-size: 12.5px; margin-top: 10px; text-align: center;">
+                    * Apabila mendaftar 2 anak berbeda, mohon isi formulir ini 2 kali.
+                </div>
             </div>
 
             <div class="form-group">
@@ -925,10 +1108,56 @@
             titleEl.textContent = activeEventData.nama_event;
         }
 
+        const modeDaftar = getModePendaftaran();
         const selMapel = document.getElementById('reg-mapel');
-        selMapel.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
-        if (activeEventData.paket_ujian) {
-            activeEventData.paket_ujian.forEach(p => {
+        const wrapSingle = document.getElementById('wrap-mapel-single');
+        const wrapCheckbox = document.getElementById('wrap-mapel-checkbox');
+        const wrapBundle = document.getElementById('wrap-mapel-bundle');
+        const labelMapel = document.getElementById('label-mapel');
+
+        wrapSingle.style.display = 'none';
+        wrapCheckbox.style.display = 'none';
+        wrapBundle.style.display = 'none';
+        selMapel.required = false;
+
+        const pakets = Array.isArray(activeEventData.paket_ujian) ? activeEventData.paket_ujian : [];
+        const hargaDefault = parseInt(activeEventData.harga) || 0;
+
+        if (modeDaftar === 'checkbox') {
+            wrapCheckbox.style.display = 'block';
+            labelMapel.innerHTML = 'Pilih Mata Pelajaran (Bisa Lebih dari 1) <span style="color: red;">*</span>';
+            const cbList = document.getElementById('reg-mapel-checkbox-list');
+            cbList.innerHTML = pakets.map((p, idx) => {
+                const h = (p.harga !== undefined && p.harga !== null && p.harga !== '') ? (parseInt(p.harga) || 0) : hargaDefault;
+                return `
+                    <label class="cbt-checkbox-item" id="cb-card-${idx}">
+                        <span class="cbt-checkbox-left">
+                            <input type="checkbox" class="reg-mapel-cb" value="${p.id}" data-nama="${p.nama.replace(/"/g, '&quot;')}" data-harga="${h}" onchange="onToggleMapelCheckbox(this, 'cb-card-${idx}')">
+                            <span class="cbt-checkbox-name">${p.nama}</span>
+                        </span>
+                        <span class="cbt-checkbox-price cb-price-badge">${h > 0 ? formatRupiah(h) : 'Gratis'}</span>
+                    </label>
+                `;
+            }).join('');
+        } else if (modeDaftar === 'bundle') {
+            wrapBundle.style.display = 'block';
+            labelMapel.innerHTML = 'Paket Try Out yang Didapatkan';
+            const bundleCard = document.getElementById('reg-mapel-bundle-card');
+            bundleCard.innerHTML = `
+                <div class="cbt-bundle-header">
+                    <span class="cbt-bundle-title"><i class="fa-solid fa-box-open" style="margin-right: 6px;"></i>Paket Bundling (${pakets.length} Try Out Sekaligus)</span>
+                    <span class="cbt-bundle-badge bundle-price-badge">${hargaDefault > 0 ? formatRupiah(hargaDefault) : 'Gratis'}</span>
+                </div>
+                <ul class="cbt-bundle-list">
+                    ${pakets.map(p => `<li><i class="fa-solid fa-circle-check"></i><span>${p.nama}</span></li>`).join('')}
+                </ul>
+            `;
+        } else {
+            wrapSingle.style.display = 'block';
+            selMapel.required = true;
+            labelMapel.innerHTML = 'Mata Pelajaran <span style="color: red;">*</span>';
+            selMapel.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
+            pakets.forEach(p => {
                 selMapel.innerHTML += `<option value="${p.id}">${p.nama}</option>`;
             });
         }
@@ -1324,6 +1553,93 @@
 
     let jalurDipilih = "";
 
+    function formatRupiah(angka) {
+        const n = parseInt(angka) || 0;
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+    }
+
+    function getModePendaftaran() {
+        return (activeEventData && activeEventData.mode_pendaftaran) ? activeEventData.mode_pendaftaran : 'single';
+    }
+
+    function onToggleMapelCheckbox(cb, cardId) {
+        const card = document.getElementById(cardId);
+        if (card) card.classList.toggle('checked', cb.checked);
+        updateRingkasanPembayaran();
+    }
+
+    function getSelectedPakets() {
+        const mode = getModePendaftaran();
+        const pakets = (activeEventData && Array.isArray(activeEventData.paket_ujian)) ? activeEventData.paket_ujian : [];
+        const hargaDefault = (activeEventData && activeEventData.harga !== undefined) ? (parseInt(activeEventData.harga) || 0) : 0;
+
+        if (mode === 'checkbox') {
+            const checked = Array.from(document.querySelectorAll('.reg-mapel-cb:checked'));
+            return checked.map(cb => ({
+                id: cb.value,
+                nama: cb.getAttribute('data-nama') || cb.value,
+                harga: parseInt(cb.getAttribute('data-harga')) || 0
+            }));
+        }
+        if (mode === 'bundle') {
+            return pakets.map(p => ({ id: p.id, nama: p.nama, harga: hargaDefault }));
+        }
+        const sel = document.getElementById('reg-mapel');
+        if (!sel || !sel.value) return [];
+        return [{ id: sel.value, nama: sel.options[sel.selectedIndex].text, harga: hargaDefault }];
+    }
+
+    function hitungTotalBiaya(selectedPakets) {
+        if (jalurDipilih === 'gratis') return 0;
+        const mode = getModePendaftaran();
+        const hargaDefault = (activeEventData && activeEventData.harga !== undefined) ? (parseInt(activeEventData.harga) || 0) : 15000;
+        if (mode === 'checkbox') {
+            return selectedPakets.reduce((sum, p) => sum + (parseInt(p.harga) || 0), 0);
+        }
+        return hargaDefault;
+    }
+
+    function updateRingkasanPembayaran() {
+        const boxQris = document.getElementById('box-pembayaran-qris');
+        const totalEl = document.getElementById('payment-total-harga');
+        const rincianEl = document.getElementById('payment-rincian');
+        const labelUpload = document.getElementById('label-upload');
+        const mode = getModePendaftaran();
+
+        // Tampilkan/sembunyikan badge harga di checkbox/bundle sesuai jalur
+        document.querySelectorAll('.cb-price-badge, .bundle-price-badge').forEach(el => {
+            el.style.display = (jalurDipilih === 'berbayar') ? 'inline-block' : 'none';
+        });
+
+        if (jalurDipilih !== 'berbayar') {
+            if (boxQris) boxQris.style.display = 'none';
+            return;
+        }
+
+        const selected = getSelectedPakets();
+        const total = hitungTotalBiaya(selected);
+        const totalTeks = total > 0 ? formatRupiah(total) : 'Rp0';
+
+        if (boxQris) boxQris.style.display = 'block';
+        if (totalEl) totalEl.textContent = totalTeks;
+
+        if (rincianEl) {
+            if (mode === 'checkbox') {
+                rincianEl.textContent = selected.length > 0
+                    ? `${selected.length} mata pelajaran dipilih`
+                    : 'Centang minimal 1 mata pelajaran di atas';
+            } else if (mode === 'bundle') {
+                rincianEl.textContent = `Paket Bundling (${selected.length} Try Out sekaligus)`;
+            } else {
+                rincianEl.textContent = selected.length > 0 ? selected[0].nama : '1 mata pelajaran / siswa';
+            }
+        }
+
+        if (labelUpload) {
+            labelUpload.innerHTML = `Bukti Pembayaran QRIS (${totalTeks}) <span style="color:red">*</span>`;
+        }
+    }
+
     function selectJalur(jalur) {
         jalurDipilih = jalur;
         document.getElementById('btn-gratis').classList.remove('active');
@@ -1335,6 +1651,7 @@
         const noteNama = document.getElementById('note-nama');
         const labelUpload = document.getElementById('label-upload');
         const descUpload = document.getElementById('desc-upload');
+        const mode = getModePendaftaran();
 
         if (jalur === 'gratis') {
             infoBox.innerHTML = `<strong>Syarat Pendaftaran Gratis:</strong><br>1. Follow IG @lbbimmanuel.<br>2. Share poster ke status/grup.<br>3. Tag 3 teman di komentar IG.`;
@@ -1344,20 +1661,20 @@
         } else {
             let hargaTeks = 'Rp15.000';
             if (activeEventData && activeEventData.harga !== undefined) {
-                hargaTeks = activeEventData.harga == 0 ? 'Gratis' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(activeEventData.harga);
+                hargaTeks = activeEventData.harga == 0 ? 'Gratis' : formatRupiah(activeEventData.harga);
+            }
+            let keteranganMode = `Biaya ${hargaTeks}/siswa/mapel.`;
+            if (mode === 'checkbox') {
+                keteranganMode = `Pilih satu atau lebih mata pelajaran di bawah. Total biaya QRIS akan dihitung otomatis.`;
+            } else if (mode === 'bundle') {
+                keteranganMode = `Paket Bundling ${hargaTeks} langsung mendapatkan seluruh try out di event ini.`;
             }
 
-            infoBox.innerHTML = `<strong>Pendaftaran Berbayar:</strong><br>Biaya ${hargaTeks}/siswa/mapel. Pembayaran via QRIS A.n LBB Immanuel.<br><br>
-            <div style="text-align: center; margin: 15px 0;">
-                <img src="https://cbt.lbbimmanuel.com/assets/QRIS.jpeg" alt="QRIS LBB Immanuel" class="qris-img">
-            </div>
-            <div style="color: #d9534f; font-weight: bold; font-size: 0.9em; margin-top: 10px;">
-                * CATATAN: Apabila ingin mendaftar 2 anak, mohon isi formulir ini 2 kali.
-            </div>`;
+            infoBox.innerHTML = `<strong>Pendaftaran Berbayar:</strong><br>${keteranganMode} Lengkapi data diri di bawah, lalu lakukan pembayaran melalui QRIS di bagian bawah formulir.`;
             noteNama.innerText = "Kolektif > 5 siswa? Hubungi +62816551929";
-            labelUpload.innerHTML = `Bukti Pembayaran QRIS (${hargaTeks}/siswa) <span style="color:red">*</span>`;
-            descUpload.innerText = "Upload bukti transfer/QRIS yang sah.";
+            descUpload.innerText = "Upload bukti transfer/QRIS yang sah sesuai total biaya.";
         }
+        updateRingkasanPembayaran();
     }
 
     let fileYangDipilih = [];
@@ -1451,6 +1768,13 @@
             return;
         }
 
+        const selectedPakets = getSelectedPakets();
+        if (selectedPakets.length === 0) {
+            Swal.fire("Peringatan", "Mohon pilih minimal 1 mata pelajaran terlebih dahulu!", "warning");
+            isSubmittingDaftar = false;
+            return;
+        }
+
         if (fileYangDipilih.length > 5) {
             Swal.fire("Peringatan", "Maksimal hanya 5 foto bukti yang bisa diupload!", "warning");
             isSubmittingDaftar = false;
@@ -1494,11 +1818,16 @@
                 dataSiswa[inp.getAttribute('data-id')] = inp.value;
             });
 
-            const paketTarget = document.getElementById('reg-mapel').value;
+            const paketIdsText = selectedPakets.map(p => p.id).join(', ');
+            const paketNamesText = selectedPakets.map(p => p.nama).join(', ');
+            const totalBiaya = hitungTotalBiaya(selectedPakets);
 
             const payload = {
                 action: "register",
-                paketId: paketTarget,
+                paketId: paketIdsText,
+                paketNama: paketNamesText,
+                modePendaftaran: getModePendaftaran(),
+                totalHarga: totalBiaya,
                 jalur: jalurDipilih,
                 userData: dataSiswa,
                 files: filesData,
@@ -1515,30 +1844,35 @@
 
                 // Mencegah invalid characters masuk ke Firebase Database Key
                 const emailSanitized = dataSiswa.email.replace(/[@.#$[\]]/g, '_');
-                const dbKey = `${paketTarget}_${emailSanitized}`;
+                const waktuDaftarISO = new Date().toISOString();
 
-                await db.ref(`pendaftaran/${dbKey}`).set({
-                    id_paket: paketTarget,
-                    nama_siswa: dataSiswa.nama,
-                    email: dataSiswa.email,
-                    telepon: dataSiswa.telp,
-                    sekolah: dataSiswa.sekolah,
-                    kelas: dataSiswa.kelas,
-                    kota: dataSiswa.kota,
-                    role: roleOtomatis,
-                    waktu_daftar: new Date().toISOString(),
-                    bukti_bayar_url: buktiUrls,
-                    data_tambahan: dynInputs.length > 0 ? dataSiswa : null
+                // Simpan pendaftaran untuk SEMUA paket yang dipilih (1 paket untuk single, N paket untuk checkbox/bundle)
+                const multiUpdates = {};
+                selectedPakets.forEach(p => {
+                    const dbKey = `${p.id}_${emailSanitized}`;
+                    multiUpdates[`pendaftaran/${dbKey}`] = {
+                        id_paket: p.id,
+                        nama_siswa: dataSiswa.nama,
+                        email: dataSiswa.email,
+                        telepon: dataSiswa.telp,
+                        sekolah: dataSiswa.sekolah,
+                        kelas: dataSiswa.kelas,
+                        kota: dataSiswa.kota,
+                        role: roleOtomatis,
+                        waktu_daftar: waktuDaftarISO,
+                        bukti_bayar_url: buktiUrls,
+                        data_tambahan: dynInputs.length > 0 ? dataSiswa : null
+                    };
                 });
+                await db.ref().update(multiUpdates);
 
                 localStorage.setItem('statusDaftar_' + activeEventId, 'sukses');
 
-                const sel = document.getElementById('reg-mapel');
-                const paketText = sel.options[sel.selectedIndex].text;
+                const paketTargetPertama = selectedPakets[0].id;
                 let durasiUjian = 120;
                 let jumlahSoal = 0;
                 try {
-                    const snapTryout = await db.ref(`paket_ujian/${paketTarget}`).once('value');
+                    const snapTryout = await db.ref(`paket_ujian/${paketTargetPertama}`).once('value');
                     if (snapTryout.exists()) {
                         const trData = snapTryout.val();
                         durasiUjian = trData.waktu || trData.durasi_menit || trData.durasi || 120;
@@ -1553,8 +1887,9 @@
                     kelas: dataSiswa.kelas,
                     kota: dataSiswa.kota,
                     role: roleOtomatis,
-                    paket: paketText,
-                    id_paket: paketTarget,
+                    paket: paketNamesText,
+                    id_paket: paketTargetPertama,
+                    id_paket_list: selectedPakets.map(p => p.id),
                     event: activeEventData ? activeEventData.nama_event : "Try Out CBT",
                     durasi: durasiUjian,
                     jumlahSoal: jumlahSoal
