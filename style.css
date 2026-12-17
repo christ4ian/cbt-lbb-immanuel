@@ -441,10 +441,15 @@ body.swal2-height-auto {
 
 .top-bar-inner {
     width: 100%;
-    max-width: 1040px;
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     align-items: center;
+    transition: max-width 0.2s ease;
+}
+
+#view-ujian:has(.panel-kiri.active) .top-bar-inner {
+    max-width: 1380px;
 }
 
 .brand-group {
