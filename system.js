@@ -2292,17 +2292,6 @@ else { document.addEventListener('DOMContentLoaded', () => app.init()); }
     }
 })();
 
-document.addEventListener('click', function (e) {
-    if (e.target.tagName === 'IMG' && !e.target.closest('.zoomed')) {
-        const fullOverlay = document.createElement('div');
-        fullOverlay.className = 'zoomed';
-        const imgClone = e.target.cloneNode();
-        fullOverlay.appendChild(imgClone);
-        document.body.appendChild(fullOverlay);
-        fullOverlay.onclick = function () { fullOverlay.remove(); };
-    }
-});
-
 // EVENT LISTENER ANTI-CHEAT TAB SWITCHING & DISPENSASI UPLOAD FOTO
 document.addEventListener("visibilitychange", function () {
     const viewUjian = document.getElementById('view-ujian');
@@ -2432,10 +2421,13 @@ document.addEventListener('paste', function (e) {
         const isLagiUjian = viewUjian && viewUjian.classList.contains('active-view');
         if (!isLagiUjian) return;
 
-        // 1. Jika ada overlay gambar diperbesar (.zoomed) -> tutup overlay
-        const zoomedOverlay = document.querySelector('.zoomed');
-        if (zoomedOverlay) {
-            zoomedOverlay.remove();
+        // 1. Jika ada overlay zoom gambar terbuka (#img-zoom-modal) -> tutup overlay
+        const zoomModal = document.getElementById('img-zoom-modal');
+        if (zoomModal && zoomModal.classList.contains('open')) {
+            zoomModal.classList.remove('open');
+            zoomModal.setAttribute('aria-hidden', 'true');
+            const zImg = document.getElementById('img-zoom-target');
+            if (zImg) zImg.src = '';
             return;
         }
 
