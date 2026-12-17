@@ -1567,6 +1567,66 @@
         });
     }
 
+    async function ambilInfoTryoutKartu(idPaketInput, idPaketListInput, namaPaketFallback) {
+        let durasi = 120;
+        let jumlahSoal = 0;
+        let resolvedId = '';
+
+        // Kumpulkan kandidat ID paket (ambil salah satu yang valid, prioritaskan yang pertama)
+        const kandidatIds = [];
+        if (Array.isArray(idPaketListInput)) {
+            idPaketListInput.forEach(id => {
+                if (id && !kandidatIds.includes(String(id).trim())) kandidatIds.push(String(id).trim());
+            });
+        }
+        if (idPaketInput) {
+            String(idPaketInput).split(',').forEach(part => {
+                const clean = part.trim();
+                if (clean && !kandidatIds.includes(clean)) kandidatIds.push(clean);
+            });
+        }
+
+        // Fallback jika hanya ada nama paket
+        if (kandidatIds.length === 0 && namaPaketFallback) {
+            const firstNama = String(namaPaketFallback).split(',')[0].trim();
+            const snapAll = await db.ref('paket_ujian').orderByChild('judul').equalTo(firstNama).once('value');
+            if (snapAll.exists()) {
+                snapAll.forEach(child => {
+                    if (!kandidatIds.includes(child.key)) kandidatIds.push(child.key);
+                });
+            }
+        }
+
+        for (const pid of kandidatIds) {
+            let trData = null;
+            const snapTryout = await db.ref('paket_ujian/' + pid).once('value');
+            if (snapTryout.exists()) trData = snapTryout.val();
+
+            if (trData) {
+                resolvedId = resolvedId || pid;
+                durasi = trData.waktu || trData.durasi_menit || trData.durasi || durasi;
+                jumlahSoal = parseInt(trData.jumlah_soal || trData.total_soal || 0) || (trData.soal ? (Array.isArray(trData.soal) ? trData.soal.length : Object.keys(trData.soal).length) : 0);
+            }
+
+            // Jika metadata paket_ujian tidak menyimpan jumlah_soal/soal, cek langsung ke published_soal
+            if (!jumlahSoal) {
+                const snapPub = await db.ref('published_soal/' + pid).once('value');
+                if (snapPub.exists()) {
+                    const pubData = snapPub.val();
+                    resolvedId = resolvedId || pid;
+                    if (!trData && pubData) {
+                        durasi = pubData.waktu || pubData.durasi_menit || pubData.durasi || durasi;
+                    }
+                    jumlahSoal = parseInt(pubData.jumlah_soal || pubData.total_soal || 0) || (pubData.soal ? (Array.isArray(pubData.soal) ? pubData.soal.length : Object.keys(pubData.soal).length) : 0);
+                }
+            }
+
+            if (jumlahSoal > 0) break;
+        }
+
+        return { durasi, jumlahSoal, id_paket: resolvedId || kandidatIds[0] || '' };
+    }
+
     async function unduhKartuPeserta() {
         if (!sudahKlikGabungWA()) {
             bukaModalWajibWA();
@@ -1593,25 +1653,11 @@
                 }
             }
 
-            // SELALU ambil data tryout terbaru dari paket_ujian
-            let trData = null;
-            if (dataPeserta.id_paket) {
-                const snapTryout = await db.ref('paket_ujian/' + dataPeserta.id_paket).once('value');
-                if (snapTryout.exists()) trData = snapTryout.val();
-            } else if (dataPeserta.paket) {
-                const snapAll = await db.ref('paket_ujian').orderByChild('judul').equalTo(dataPeserta.paket).once('value');
-                if (snapAll.exists()) {
-                    snapAll.forEach(child => {
-                        trData = child.val();
-                        dataPeserta.id_paket = child.key;
-                    });
-                }
-            }
-
-            if (trData) {
-                dataPeserta.durasi = trData.waktu || trData.durasi_menit || trData.durasi || 120;
-                dataPeserta.jumlahSoal = trData.jumlah_soal || (trData.soal ? (Array.isArray(trData.soal) ? trData.soal.length : Object.keys(trData.soal).length) : 0);
-            }
+            // SELALU ambil data tryout terbaru dari paket_ujian / published_soal (ambil salah satu jika multi-mapel)
+            const infoTryout = await ambilInfoTryoutKartu(dataPeserta.id_paket, dataPeserta.id_paket_list, dataPeserta.paket);
+            if (infoTryout.id_paket) dataPeserta.id_paket = infoTryout.id_paket;
+            dataPeserta.durasi = infoTryout.durasi;
+            dataPeserta.jumlahSoal = infoTryout.jumlahSoal;
 
             localStorage.setItem('dataPesertaTerakhir', JSON.stringify(dataPeserta));
         } catch (e) { console.error("Gagal sinkron data terbaru", e); }
@@ -2205,12 +2251,9 @@
                 let durasiUjian = 120;
                 let jumlahSoal = 0;
                 try {
-                    const snapTryout = await db.ref(`paket_ujian/${paketTargetPertama}`).once('value');
-                    if (snapTryout.exists()) {
-                        const trData = snapTryout.val();
-                        durasiUjian = trData.waktu || trData.durasi_menit || trData.durasi || 120;
-                        jumlahSoal = trData.jumlah_soal || (trData.soal ? (Array.isArray(trData.soal) ? trData.soal.length : Object.keys(trData.soal).length) : 0);
-                    }
+                    const infoTryout = await ambilInfoTryoutKartu(paketTargetPertama, selectedPakets.map(p => p.id), paketNamesText);
+                    durasiUjian = infoTryout.durasi;
+                    jumlahSoal = infoTryout.jumlahSoal;
                 } catch (e) { console.error("Gagal ambil data tryout", e); }
 
                 localStorage.setItem('dataPesertaTerakhir', JSON.stringify({
